@@ -1,0 +1,20 @@
+# Configuration to release this site on GitHub Pages.
+
+# To use run `hugo -e github` or `hugo server -e github` from the `docs` directory
+
+# For usual GH pages, your website resides in a subdirectory
+# making it necessary to disable headless server mode
+baseURL = 'https://aidin-dohands.github.io/aidin_teleop/'
+relativeURLs = false
+# Root-relative URLs in markdown (e.g. /images/foo.png) get prefixed with the
+# baseURL path so that GitHub Project Pages (served under /aidin_teleop/) work.
+canonifyURLs = true
+
+[params]
+  # We already checked during development..
+  urlExternalCheck = false
+
+  # Some stuff to ignore that is not available in this environment.
+  urlIgnoreCheck = [
+    'hero.png',
+  ]
