@@ -46,7 +46,7 @@ RBY1 몸체에 부착된 **비상정지 버튼**을 누르면 로봇 전원이 �
 
 트리거되면 `aidin_rby1_vive_teleop` 노드가 `emergency_stop` 서비스를 호출하여 **RBY1 UPC 의 제어기 노드를 종료**합니다. 동시에 녹화 세션도 닫히고 원격제어 노드 자체도 shutdown 됩니다.
 
-상시 E-Stop(하드웨어/리모컨) 과 달리 전원 자체를 끊는 것이 아니므로, 안전이 확보되지 않은 상황에서는 상시 E-Stop 을 함께 사용하세요. 상태 머신과 키 매핑 상세는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-lgit/aidin_rby1_vive_teleop) README 참고.
+상시 E-Stop(하드웨어/리모컨) 과 달리 전원 자체를 끊는 것이 아니므로, 안전이 확보되지 않은 상황에서는 상시 E-Stop 을 함께 사용하세요. 상태 머신과 키 매핑 상세는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-dohands/aidin_rby1_vive_teleop) README 참고.
 
 ## 비상 시 절차
 

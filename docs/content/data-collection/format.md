@@ -90,7 +90,7 @@ weight = 1
 | `/rby1_hw_node/joint_commands` | `sensor_msgs/JointState` | RBY1 HW 인터페이스에 적용된 관절 명령 |
 | `/rby1_hw_node/wheel_velocity_commands` | — | RBY1 HW 인터페이스에 적용된 휠 속도 명령 |
 
-> 토픽을 추가·제거하려면 `ros2_mcap_recorder/config/topics.yaml` 을 수정하고 패키지를 재빌드하세요. 자세한 latched 처리·QoS 자동 검출 동작은 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) README 를 참고합니다.
+> 토픽을 추가·제거하려면 `ros2_mcap_recorder/config/topics.yaml` 을 수정하고 패키지를 재빌드하세요. 자세한 latched 처리·QoS 자동 검출 동작은 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 를 참고합니다.
 
 ## HDF5 스키마
 
@@ -166,7 +166,7 @@ dataset.hdf5
 - `source_msg_type` *(str)* — 원본 메시지 타입 (예: `sensor_msgs/JointState`)
 - `time_unit` *(str)* — `"ns"` / `"s"` 등
 
-> 모달리티별 추가 attribute, `mcap_to_hdf5.yaml` 매핑 규칙(`joint_groups`, `poses`, `wrenches`, `command_streams`, `concat` 으로 `actions`/`states` 생성), LeRobot 출력 포맷은 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) README §3-3, §3-4 를 참고하세요.
+> 모달리티별 추가 attribute, `mcap_to_hdf5.yaml` 매핑 규칙(`joint_groups`, `poses`, `wrenches`, `command_streams`, `concat` 으로 `actions`/`states` 생성), LeRobot 출력 포맷은 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README §3-3, §3-4 를 참고하세요.
 
 ## 변환 도구
 

@@ -32,5 +32,5 @@ weight = 1
 | 주제 | 매뉴얼 위치 | 상세 README |
 |---|---|---|
 | 의존성·빌드 | [소프트웨어 설치](../../software-install/) (요구사항·검증만) | 각 패키지 README |
-| 텔레옵 상태머신·런치 인자 | [원격제어](../../teleoperation/) | [`aidin_rby1_teleop`](https://github.com/aidin-lgit/aidin_rby1_teleop) · [`aidin_rby1_teleop_bringup`](https://github.com/aidin-lgit/aidin_rby1_teleop_bringup) · [`aidin_rby1_vive_teleop`](https://github.com/aidin-lgit/aidin_rby1_vive_teleop) |
-| MCAP 기록·토픽/HDF5 스키마 | [데이터 수집](../../data-collection/) (절차) | [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) |
+| 텔레옵 상태머신·런치 인자 | [원격제어](../../teleoperation/) | [`aidin_rby1_teleop`](https://github.com/aidin-dohands/aidin_rby1_teleop) · [`aidin_rby1_teleop_bringup`](https://github.com/aidin-dohands/aidin_rby1_teleop_bringup) · [`aidin_rby1_vive_teleop`](https://github.com/aidin-dohands/aidin_rby1_vive_teleop) |
+| MCAP 기록·토픽/HDF5 스키마 | [데이터 수집](../../data-collection/) (절차) | [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) |

@@ -3,7 +3,7 @@ title = "녹화 절차"
 weight = 2
 +++
 
-녹화는 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) 패키지의 `dynamic_mcap_recorder` 노드가 담당합니다. 노드를 띄워두고 두 개의 `std_srvs/SetBool` 서비스로 **세션** → **에피소드** 2-단계 구조로 녹화를 제어합니다.
+녹화는 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) 패키지의 `dynamic_mcap_recorder` 노드가 담당합니다. 노드를 띄워두고 두 개의 `std_srvs/SetBool` 서비스로 **세션** → **에피소드** 2-단계 구조로 녹화를 제어합니다.
 
 ## 1. 녹화 노드 기동
 
@@ -94,4 +94,4 @@ latched_topics:
 - `latched_topics` 에 명시된 토픽은 녹화 시작 시점 stamp 로 한 번 더 기록되므로 변환기에서 항상 첫 행에 잡힙니다.
 - `topics.yaml` 에 없는 토픽은 MCAP 에 기록되지 않습니다 — 변환에서 필요한 토픽은 모두 포함시키세요.
 
-자세한 QoS 자동 검출·latched 처리·HDF5/LeRobot 변환 매핑은 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) README 를 참고하세요.
+자세한 QoS 자동 검출·latched 처리·HDF5/LeRobot 변환 매핑은 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 를 참고하세요.

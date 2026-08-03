@@ -37,10 +37,10 @@ ros2 topic hz /torso_pose_broadcaster/pose
 ```
 
 {{% notice style="warning" title="Homing 자세 이동 시 안전 확인" %}}
-위 launch 실행 시 로봇이 [`aidin_rby1_description/model/urdf/initial_positions.yaml`](https://github.com/aidin-lgit/aidin_rby1_description/blob/main/model/urdf/initial_positions.yaml) 에 정의된 초기화 자세로 즉시 Homing 합니다. 양 팔·허리·헤드가 모두 동시에 움직이므로 **실행 전 로봇 주변과 이동 경로상에 사람·장애물이 없는지 반드시 확인**하고, E-Stop 이 손에 닿는 위치에 있는지 점검하세요. 자세한 절차는 [부팅 시퀀스](../../teleoperation/launch-sequence/) 참고.
+위 launch 실행 시 로봇이 [`aidin_rby1_description/model/urdf/initial_positions.yaml`](https://github.com/aidin-dohands/aidin_rby1_description/blob/main/model/urdf/initial_positions.yaml) 에 정의된 초기화 자세로 즉시 Homing 합니다. 양 팔·허리·헤드가 모두 동시에 움직이므로 **실행 전 로봇 주변과 이동 경로상에 사람·장애물이 없는지 반드시 확인**하고, E-Stop 이 손에 닿는 위치에 있는지 점검하세요. 자세한 절차는 [부팅 시퀀스](../../teleoperation/launch-sequence/) 참고.
 {{% /notice %}}
 
-자세한 launch 인자는 [`aidin_rby1_controller`](https://github.com/aidin-lgit/aidin_rby1_controller) README 를 참고합니다.
+자세한 launch 인자는 [`aidin_rby1_controller`](https://github.com/aidin-dohands/aidin_rby1_controller) README 를 참고합니다.
 
 ## 2. 카메라 (스트리밍 PC)
 
@@ -84,7 +84,7 @@ ros2 topic hz /camera/left/color/image_raw
 ros2 topic hz /camera/right/color/image_raw
 ```
 
-> 개별 실행이 필요하면 스트리밍 보드에 직접 접속해 `ros2 launch aidin_rby1_teleop_bringup rs_multi.launch.py` 를 실행할 수도 있습니다. 시리얼 매핑·해상도·FPS 등 상세는 `rs_multi.launch.py` / `rs_camera.launch.py` 또는 [`aidin_rby1_teleop_bringup`](https://github.com/aidin-lgit/aidin_rby1_teleop_bringup) README 를 참고하세요.
+> 개별 실행이 필요하면 스트리밍 보드에 직접 접속해 `ros2 launch aidin_rby1_teleop_bringup rs_multi.launch.py` 를 실행할 수도 있습니다. 시리얼 매핑·해상도·FPS 등 상세는 `rs_multi.launch.py` / `rs_camera.launch.py` 또는 [`aidin_rby1_teleop_bringup`](https://github.com/aidin-dohands/aidin_rby1_teleop_bringup) README 를 참고하세요.
 
 ## 3. VIVE 트래커
 
@@ -153,7 +153,7 @@ ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{
 ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{data: false}"
 ```
 
-`./logs/session_<ts>/episode_1/episode_1_0.mcap` 가 생성되었는지 확인합니다. 자세한 사용법은 [데이터 수집 → 녹화 절차](../../data-collection/recording/) 와 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) README 를 참고하세요.
+`./logs/session_<ts>/episode_1/episode_1_0.mcap` 가 생성되었는지 확인합니다. 자세한 사용법은 [데이터 수집 → 녹화 절차](../../data-collection/recording/) 와 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 를 참고하세요.
 
 ## 7. 통합 실행
 

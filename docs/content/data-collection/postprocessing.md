@@ -3,7 +3,7 @@ title = "후처리 및 검증"
 weight = 3
 +++
 
-녹화가 끝난 세션 폴더의 MCAP 파일을 학습용 HDF5 로 변환하고, 변환 결과를 확인하는 단계입니다. 변환 도구는 모두 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) 패키지가 제공합니다.
+녹화가 끝난 세션 폴더의 MCAP 파일을 학습용 HDF5 로 변환하고, 변환 결과를 확인하는 단계입니다. 변환 도구는 모두 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) 패키지가 제공합니다.
 
 ## 1. MCAP → HDF5 변환
 
@@ -63,7 +63,7 @@ ros2 run ros2_mcap_recorder convert_mcap_to_hdf5 \
 | `--append` | `False` | `--mcap` 모드에서 기존 HDF5 에 누적 |
 | `--logs-dir` | `./logs` | 세션 자동 탐색 부모 디렉터리 |
 
-전체 옵션 목록과 `mcap_to_hdf5.yaml` 매핑(joint groups, poses, wrenches, command_streams, concat 으로 `actions`/`states` 생성) 작성법은 [`ros2_mcap_recorder`](https://github.com/aidin-lgit/ros2_mcap_recorder) README 의 §3-2, §3-3 을 참고하세요.
+전체 옵션 목록과 `mcap_to_hdf5.yaml` 매핑(joint groups, poses, wrenches, command_streams, concat 으로 `actions`/`states` 생성) 작성법은 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 의 §3-2, §3-3 을 참고하세요.
 
 ## 2. 데이터 확인
 

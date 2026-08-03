@@ -15,7 +15,7 @@ weight = 2
 | 패키지                      | 역할                                                                          |
 | ------------------------ | --------------------------------------------------------------------------- |
 | [`tesollo_hand_description`](https://github.com/tesollodelto/dg5f_ros2) | Tesollo DG5F 의 URDF / xacro · 좌·우 손(`dg5f_{left,right}.xacro`) 및 ros2_control 매크로. 메쉬는 외부 `dg5f_description` 패키지(`package://dg5f_description/...`) 참조 |
-| [`aidin_rby1_description`](https://github.com/aidin-lgit/aidin_rby1_description) | RBY1 + 핸드 통합 모델 (URDF / xacro / Mujoco MJCF / Isaac Sim USD / RViz). `hand_dispatcher.xacro` 의 `hand_model` 인자로 손 모델 선택 (본 시스템 기본 `tesollo_dg5f`) |
+| [`aidin_rby1_description`](https://github.com/aidin-dohands/aidin_rby1_description) | RBY1 + 핸드 통합 모델 (URDF / xacro / Mujoco MJCF / Isaac Sim USD / RViz). `hand_dispatcher.xacro` 의 `hand_model` 인자로 손 모델 선택 (본 시스템 기본 `tesollo_dg5f`) |
 
 
 ### 2. Hardware Interface (ros2_control SystemInterface 플러그인)
@@ -26,7 +26,7 @@ URDF 의 `<ros2_control>` 블록에서 로드되며 자체 노드는 띄우지 �
 | 패키지                   | 제공 플러그인                                                                                                                                                                                                          | 비고                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | [`tesollo_hand_hardware`](https://github.com/tesollodelto/dg5f_ros2) | `TesolloHardwareInterface` (실기, Modbus **TCP/IP** `delto_tcp_comm`, port 502) / `TesolloRBY1VirtualHardware` (가상). 두 플러그인 모두 `SystemInterface`, effort limiter 내장 | 손당 5지 × 4축 = 20 관절. command IF = `effort`(토크). state IF = position/velocity/effort/temperature + 손끝 F/T + `connection_status`. 소켓 I/O 는 전용 스레드(≈200 Hz), RT 루프와 분리 |
-| [`aidin_rby1_hardware`](https://github.com/aidin-lgit/aidin_rby1_hardware) | `RBY1HardwareInterface` (실기, [`rby1-sdk`](https://github.com/RainbowRobotics/rby1-sdk) gRPC, 24 DoF + 손목 FT + EE/torso/head pose, 위치/임피던스 + Homing/E-stop) / `AidinRBY1VirtualHardware` (가상) | 별도 `rby1_description` (Rainbow 측) URDF 런타임 로드 |
+| [`aidin_rby1_hardware`](https://github.com/aidin-dohands/aidin_rby1_hardware) | `RBY1HardwareInterface` (실기, [`rby1-sdk`](https://github.com/RainbowRobotics/rby1-sdk) gRPC, 24 DoF + 손목 FT + EE/torso/head pose, 위치/임피던스 + Homing/E-stop) / `AidinRBY1VirtualHardware` (가상) | 별도 `rby1_description` (Rainbow 측) URDF 런타임 로드 |
 
 
 ### 3. Controller (ros2_control 컨트롤러)
@@ -34,8 +34,8 @@ URDF 의 `<ros2_control>` 블록에서 로드되며 자체 노드는 띄우지 �
 
 | 패키지                      | 주요 컨트롤러                                                                                                                                                                                                                                                                                                                                   | 설명                                                                                                                                                                                                                                         |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| DG5F 핸드 컨트롤러 ([`aidin_rby1_controller`](https://github.com/aidin-lgit/aidin_rby1_controller) `config/hands/tesollo_dg5f.yaml`) | 좌·우 `tesollo_dg5f_{left,right}_pid_controller` (`pid_controller/PidController`, position 기준 → effort 명령, p=1.5) + 손끝 F/T 브로드캐스터 10개 (`force_torque_sensor_broadcaster`) | `integration_mode: standalone` — 손가락은 전용 PID 로만 제어되며 전신 IK 에는 참여하지 않음. 별도 손 컨트롤러 패키지 없이 표준 ros2_control 컨트롤러 사용 |
-| [`aidin_rby1_controller`](https://github.com/aidin-lgit/aidin_rby1_controller)  | **Joint layer**: `JointCommandController` (필수, terminal) **Cartesian layer** (택1): `BimanualIKController` / `WholebodyIKController` / `CartesianAdmittanceController` / `WholebodyCartesianAdmittanceController` **Mobile layer** (옵션): `diff_drive_controller` **Broadcaster**: joint_state, EE pose, torso/head pose, wrist FT, hand FT |  launch 인자로 Cartesian 컨트롤러 자동 선택 |
+| DG5F 핸드 컨트롤러 ([`aidin_rby1_controller`](https://github.com/aidin-dohands/aidin_rby1_controller) `config/hands/tesollo_dg5f.yaml`) | 좌·우 `tesollo_dg5f_{left,right}_pid_controller` (`pid_controller/PidController`, position 기준 → effort 명령, p=1.5) + 손끝 F/T 브로드캐스터 10개 (`force_torque_sensor_broadcaster`) | `integration_mode: standalone` — 손가락은 전용 PID 로만 제어되며 전신 IK 에는 참여하지 않음. 별도 손 컨트롤러 패키지 없이 표준 ros2_control 컨트롤러 사용 |
+| [`aidin_rby1_controller`](https://github.com/aidin-dohands/aidin_rby1_controller)  | **Joint layer**: `JointCommandController` (필수, terminal) **Cartesian layer** (택1): `BimanualIKController` / `WholebodyIKController` / `CartesianAdmittanceController` / `WholebodyCartesianAdmittanceController` **Mobile layer** (옵션): `diff_drive_controller` **Broadcaster**: joint_state, EE pose, torso/head pose, wrist FT, hand FT |  launch 인자로 Cartesian 컨트롤러 자동 선택 |
 
 
 ### 4. Teleoperation (상위 스택)
@@ -43,7 +43,7 @@ URDF 의 `<ros2_control>` 블록에서 로드되며 자체 노드는 띄우지 �
 
 | 패키지                 | 역할                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`aidin_rby1_teleop`](https://github.com/aidin-lgit/aidin_rby1_teleop) | VR HMD · VIVE Tracker · MANUS Glove 입력을 단일 ref frame 으로 정합 후 위 Cartesian / Joint / Hand 컨트롤러로 송출, 동시에 MCAP 으로 녹화 |
+| [`aidin_rby1_teleop`](https://github.com/aidin-dohands/aidin_rby1_teleop) | VR HMD · VIVE Tracker · MANUS Glove 입력을 단일 ref frame 으로 정합 후 위 Cartesian / Joint / Hand 컨트롤러로 송출, 동시에 MCAP 으로 녹화 |
 
 
 ## 런타임 데이터 플로우 (텔레옵 → 로봇)

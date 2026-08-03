@@ -17,7 +17,7 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py
 ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 ```
 
-시작/일시정지/긴급 정지는 키보드 `a` / `c` / `b` 또는 발판 페달로 제어합니다. 상태 전이 상세는 [아래 원격제어 및 녹화 작업 프로세스](#원격제어-및-녹화-작업-프로세스) 또는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-lgit/aidin_rby1_vive_teleop) README 참고.
+시작/일시정지/긴급 정지는 키보드 `a` / `c` / `b` 또는 발판 페달로 제어합니다. 상태 전이 상세는 [아래 원격제어 및 녹화 작업 프로세스](#원격제어-및-녹화-작업-프로세스) 또는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-dohands/aidin_rby1_vive_teleop) README 참고.
 
 ## 원격제어 및 녹화 작업 프로세스
 

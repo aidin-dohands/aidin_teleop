@@ -27,10 +27,10 @@ weight = 2
 
 ```bash
 mkdir -p ~/Workspace/aidin_ws/src && cd ~/Workspace/aidin_ws/src
-git clone https://github.com/aidin-lgit/aidin_rby1_description.git
-git clone https://github.com/aidin-lgit/aidin_rby1_hardware.git
-git clone https://github.com/aidin-lgit/aidin_rby1_controller.git
-git clone https://github.com/aidin-lgit/tesollo_hand_ros2.git
+git clone https://github.com/aidin-dohands/aidin_rby1_description.git
+git clone https://github.com/aidin-dohands/aidin_rby1_hardware.git
+git clone https://github.com/aidin-dohands/aidin_rby1_controller.git
+git clone https://github.com/aidin-dohands/tesollo_hand_ros2.git
 # DG5F 외부 의존성: 메쉬(dg5f_description) · TCP 통신 라이브러리(delto_tcp_comm)
 # 도 src/ 에 함께 배치 (참고: https://github.com/tesollodelto/dg5f_ros2)
 ```
@@ -70,7 +70,7 @@ ros2 launch aidin_rby1_description description.launch.py   # URDF 확인 (hand_m
 
 ```bash
 mkdir -p ~/Workspace/aidin_ws/src && cd ~/Workspace/aidin_ws/src
-git clone --recursive https://github.com/aidin-lgit/aidin_rby1_teleop.git
+git clone --recursive https://github.com/aidin-dohands/aidin_rby1_teleop.git
 ```
 
 ### 의존성 해소 · 빌드
