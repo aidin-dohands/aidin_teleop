@@ -11,13 +11,13 @@ Teleop PC 에서 다음 launch 를 실행하면 트래커 입력을 받아 로�
 ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py
 ```
 
-머리 자세 제어와 Meta Quest HMD 영상 수신을 함께 사용하는 경우 `vr_control:=true` 인자를 추가합니다.
+머리(헤드) 자세 제어를 함께 사용하려면 `vr_control:=true` 인자를 추가합니다. Meta Quest Unity 앱이 ROS-TCP 엔드포인트로 보내는 머리 자세를 사용합니다. (로봇 카메라 영상 수신은 이와 별개 채널로 이루어집니다 — [아래 원격 영상 수신](#원격-영상-수신-meta-quest) 참고)
 
 ```bash
 ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 ```
 
-시작/일시정지/긴급 정지는 키보드 `a` / `c` / `b` 또는 발판 페달로 제어합니다. 상태 전이 상세는 [Quick Start §5](../../introduction/quick-start/#5-원격-제어-및-데이터-로깅-시작) 또는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-lgit/aidin_rby1_vive_teleop) README 참고.
+시작/일시정지/긴급 정지는 키보드 `a` / `c` / `b` 또는 발판 페달로 제어합니다. 상태 전이 상세는 [아래 원격제어 및 녹화 작업 프로세스](#원격제어-및-녹화-작업-프로세스) 또는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-lgit/aidin_rby1_vive_teleop) README 참고.
 
 ## 원격제어 및 녹화 작업 프로세스
 
@@ -38,7 +38,7 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 
 6. **`b` — 긴급 정지** — 위 어느 단계에서든 `b` (또는 가운데 페달) 를 누르면 `emergency_stop` 호출 + 세션·녹화 OFF + 노드 종료까지 한 번에 수행됩니다. 자세한 동작은 [안전 절차 / E-Stop](../safety/#원격-제어시-e-stop) 참고.
 
-이렇게 수집된 세션 폴더는 [Quick Start §6](../../introduction/quick-start/#6-세션--hdf5-변환) 의 `convert_session_to_hdf5` 명령으로 RoboMimic 호환 HDF5 로 일괄 변환할 수 있습니다.
+이렇게 수집된 세션 폴더는 [데이터 수집 → 후처리 및 검증](../../data-collection/postprocessing/) 의 `convert_session_to_hdf5` 명령으로 RoboMimic 호환 HDF5 로 일괄 변환할 수 있습니다.
 
 ## 제어 시작 전 작업자의 시작 자세
 
@@ -50,38 +50,12 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 - **머리 자세 제어(`vr_control:=true`) 모드** 로 동작할 경우, 시작 시점에는 **사용자가 정면을 바라본 상태**에서 활성화해야 머리 제어 reference 가 올바르게 잡힙니다.
 {{% /notice %}}
 
-## 머리 카메라 제어 시 이미지 수신 방법
+## 원격 영상 수신 (Meta Quest)
 
-`vr_control:=true` 모드로 실행한 경우, 머리 자세 송신과 로봇 카메라 영상 수신은 HMD 브라우저를 통해 이루어집니다. 다음 절차에 따라 스트리밍 세션을 시작하세요.
+로봇의 1인칭 영상은 **스트리밍 PC 가 송출하는 ZED 스테레오 SBS 영상(RTP / H.264 over UDP, 포트 `5600`)** 을 **Meta Quest Unity 앱**으로 수신합니다. Unity 앱은 side-by-side 영상을 좌/우로 분할해 **양쪽 눈 디스플레이에 각각 ZED 좌·우 이미지**를 띄워 1인칭 스테레오 뷰를 제공합니다.
 
-1. HMD 브라우저 앱에서 Teleop PC 의 주소로 접속합니다 (defaut: https://192.168.2.31:8012).
-
-   ![HMD 브라우저 접속 시도](/images/hmd_connection.png?width=400px)
-
-2. 페이지가 로드되면 데이터(센서/카메라) 접근 권한 요청이 표시됩니다. **허용**을 눌러 권한을 수락합니다.
-
-   ![HMD 권한 수락](/images/hmd_allow.png?width=400px)
-
-3. 권한 수락 후 스트리밍 서버(default: https://vuer.ai/?ws=wss://192.168.2.31:8012)로 접속하여 영상 확인 후 우측 상단의 **VR 시작하기** 버튼을 클릭합니다. 이 시점부터 HMD 의 머리 자세가 Teleop PC 로 송신되고, 로봇 카메라 영상이 HMD 로 수신됩니다.
-
-   ![HMD VR 시작하기 버튼](/images/hmd_stream_server.png?width=400px)
-
-
-
-| 파라미터 | 기본값 | 권장 조정 범위 | 설명 |
-| --- | --- | --- | --- |
-| `vuer_image_scale` | `0.5` | `0.3 ~ 0.4` | HMD 로 보낼 해상도 스케일 (`0.2 ~ 1.0`) |
-| `vuer_jpeg_quality` | `70` | `55 ~ 65` | image 모드 JPEG 품질 (`30 ~ 95`) |
-| `vuer_fps` | `30.0` | `15 ~ 20` | image 모드 송신 주기 Hz (`5 ~ 60`) |
-
-조정 예시:
-
-```bash
-ros2 run aidin_rby1_vr_teleop <node_name> \
-  -p vuer_image_scale:=0.35 \
-  -p vuer_jpeg_quality:=55 \
-  -p vuer_fps:=20
-```
+- 영상 송출 대상을 **Quest 의 IP(`192.168.2.6`)** 로 지정해 `camera_launch.sh --host 192.168.2.6 --port 5600` 을 실행합니다.
+- 헤드셋/손 포즈 업링크(ROS-TCP, 포트 `10000`)와 인헤드셋 영상 튜닝·IP 설정 조작 등 전체 절차는 [Meta Quest 셋업](../../hardware-setup/meta-quest/) 을 참고하세요.
 
 
 ## 운영 팁

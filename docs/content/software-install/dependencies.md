@@ -14,22 +14,19 @@ sudo apt install -y \
     ros-humble-ros2-control ros-humble-ros2-controllers
 ```
 
-## NVIDIA / CUDA
+## NVIDIA / CUDA (ZED SDK)
 
 - 드라이버: NVIDIA 535+
-- CUDA Toolkit 12.x
-- cuDNN: PyTorch 권장 버전 매칭
+- CUDA Toolkit 12.x (ZED SDK 요구 버전에 맞춤)
 
-## Python 패키지
+## Python 패키지 (데이터 수집·변환)
 
 ```bash
-pip install torch torchvision \
-    numpy scipy h5py zarr pandas \
+pip install numpy scipy h5py zarr pandas \
     mcap mcap-ros2-support
 ```
 
-> 위는 핵심 패키지만 나열한 것이며, 추가 의존 라이브러리·버전 핀·CUDA 빌드 옵션 등은 각 패키지의 공식 README / 설치 가이드를 참조하세요.
-> - [PyTorch 설치 가이드](https://pytorch.org/get-started/locally/) (CUDA 버전 매칭)
+> 위는 핵심 패키지만 나열한 것이며, 추가 의존 라이브러리·버전 핀 등은 각 패키지의 공식 README / 설치 가이드를 참조하세요.
 > - [mcap-ros2-support](https://github.com/foxglove/mcap/tree/main/python/mcap-ros2-support)
 
 ## SteamVR / MANUS / Quest

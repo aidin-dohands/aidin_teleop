@@ -20,8 +20,3 @@ weight = 1
 
 - 녹화 시 토픽 화이트리스트가 잘못되었을 가능성
 - `aidin_rby1_teleop/config/record.yaml` 검토
-
-## 추론 노드가 토픽을 발행하지 않음
-
-- `deploy_dir` 의 yaml 들과 학습 시 conf 의 토픽 이름 일치 여부 확인
-- `ros2 topic info ...` 로 발행 측이 살아 있는지 확인

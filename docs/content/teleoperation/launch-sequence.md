@@ -8,7 +8,7 @@ weight = 1
 1. **로봇 플랫폼**
    - RBY1 RPC 전원 ON
    - RBY1 UPC 전원 ON
-   - AIDIN Hand 전원 ON
+   - Tesollo DG5F 전원 ON · 이더넷 링크 확인
    - 로봇 제어기 실행
    ```bash
    ros2 launch aidin_rby1_controller bimanual_controller.launch.py
@@ -29,7 +29,7 @@ weight = 1
 3. **원격제어 PC**
    - 트래킹 장치(카메라, 트래커, 햅틱글러브) 인터페이스 실행
    ```bash
-   cd ~/Workspace/lgit_ws && source install/setup.bash
+   cd ~/Workspace/aidin_ws && source install/setup.bash
    ros2 launch aidin_rby1_teleop_bringup teleop_interface.launch.py
    ```
 

@@ -8,11 +8,10 @@ weight = 3
 - **OS**: Ubuntu 22.04 LTS
 - **ROS2**: Humble Hawksbill
 - **CPU**: 권장 Intel i7 12세대 이상 / AMD Ryzen 7 5000 이상
-- **GPU**: NVIDIA RTX 4090 이상 권장 (VRAM 24 GB+)
+- **GPU**: 실시간 영상 처리·VR 스트리밍(ZED SDK)용 NVIDIA GPU 권장
 - **RAM**: 32 GB 이상
 - **저장공간**: SSD 1 TB 이상 (로컬 데이터 저장용)
-- **CUDA**: 12.x
-- **PyTorch**: 2.x
+- **CUDA**: 12.x (ZED SDK 요구 버전에 맞춤)
 
 ## 네트워크
 
