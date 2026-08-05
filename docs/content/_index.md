@@ -21,5 +21,6 @@ type = "home"
 | [소프트웨어 설치](software-install/) | 의존성, 워크스페이스, 빌드 |
 | [원격제어](teleoperation/) | 실행 절차 및 운영 가이드 |
 | [데이터 수집](data-collection/) | MCAP → HDF5 파이프라인 |
+| [Web UI](web-ui/) | 브라우저 기반 모니터링·원격제어 |
 | [문제 해결](troubleshooting/) | FAQ 및 트러블슈팅 |
 | [참고](reference/) | 외부 링크·API |

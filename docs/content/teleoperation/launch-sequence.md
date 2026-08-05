@@ -6,8 +6,8 @@ weight = 1
 ## 권장 순서
 
 1. **로봇 플랫폼**
-   - RBY1 RPC 전원 ON
    - RBY1 UPC 전원 ON
+   - RBY1 RPC 전원 ON (**반드시 UPC 부팅 후** — 순서가 바뀌면 UPC 가 부팅되지 않을 수 있음)
    - Tesollo DG5F 전원 ON · 이더넷 링크 확인
    - 로봇 제어기 실행
    ```bash

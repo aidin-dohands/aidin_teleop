@@ -123,3 +123,26 @@ flowchart LR
 | `/{cartesian_controller}/home_to_initial` | `std_srvs/Trigger` | 로봇 자세 초기화 서비스 |
 | `/rby1_hw_node/emergency_stop`            | `std_srvs/Trigger` | 로봇 긴급 정지 서비스 |
 
+### 관절 구성 (`/joint_states`)
+
+`/joint_states` (`sensor_msgs/JointState`) 로 발행되는 관절은 **RBY1 본체 24 + Tesollo DG5F 양손 40 = 64개** 입니다. 각 관절의 position(rad)·velocity·effort 가 함께 실립니다.
+
+#### RBY1 본체 (24 DoF)
+
+| 그룹 | joint 이름 | 개수 | 설명 |
+| --- | --- | --- | --- |
+| 모바일 베이스 | `left_wheel`, `right_wheel` | 2 | 차동 구동 바퀴 (고정 베이스 구성에선 미사용) |
+| 토르소 | `torso_0` ~ `torso_5` | 6 | 허리 6축 (상체 자세) |
+| 우완 | `right_arm_0` ~ `right_arm_6` | 7 | 오른팔 7-DOF (어깨→팔꿈치→손목 순) |
+| 좌완 | `left_arm_0` ~ `left_arm_6` | 7 | 왼팔 7-DOF |
+| 헤드 | `head_0`, `head_1` | 2 | 머리 팬/틸트 |
+
+#### Tesollo DG5F 손 (손당 20 DoF, 좌·우 합 40)
+
+| 그룹 | joint 이름 | 개수 | 설명 |
+| --- | --- | --- | --- |
+| 좌손 | `lj_dg_<f>_<j>` (f=1~5, j=1~4) | 20 | 왼손 DG5F-L |
+| 우손 | `rj_dg_<f>_<j>` (f=1~5, j=1~4) | 20 | 오른손 DG5F-R |
+
+이름 규칙 — `l`/`r`=좌/우, `j`=joint, `dg`=DG5F, `<f>`=손가락(1 엄지·2 검지·3 중지·4 약지·5 소지), `<j>`=관절(1 벌림·2 MCP 굽힘·3 PIP 굽힘·4 DIP 굽힘). 예: `lj_dg_1_2`=왼손 엄지 MCP, `rj_dg_3_4`=오른손 중지 DIP. (엄지는 리타게팅 매핑이 일부 다름)
+
