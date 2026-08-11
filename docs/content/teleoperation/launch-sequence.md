@@ -27,11 +27,15 @@ weight = 1
    - MANUS Glove ON, Core 에서 페어링 확인
    - Meta Quest 부팅 후 브라우저 앱 실행 (Ego-view 원격제어 모드 시)
 3. **원격제어 PC**
-   - 트래킹 장치(카메라, 트래커, 햅틱글러브) 인터페이스 실행
+   - 입력 장치 인터페이스 + MCAP 로거 실행
    ```bash
    cd ~/Workspace/aidin_ws && source install/setup.bash
-   ros2 launch aidin_rby1_teleop_bringup teleop_interface.launch.py
+   ros2 launch aidin_rby1_teleop_bringup teleop_bringup.launch.py
    ```
+
+   `teleop_bringup.launch.py` 는 MANUS 글로브 publisher · VIVE 트래커 3개 · ROS-TCP 엔드포인트(포트 10000) · MCAP 로거를 함께 띄웁니다. 녹화 없이 입력 장치만 확인하려면 `teleop_interface.launch.py` 를 대신 실행합니다 (로거 제외).
+
+   > 카메라는 이 단계에 포함되지 않으며, 스트리밍 PC 에서 `camera_launch.sh` 로 따로 띄웁니다 ([Quick Start §2](../../introduction/quick-start/#2-카메라-스트리밍-pc)).
 
 
 ## 사전 점검 체크리스트

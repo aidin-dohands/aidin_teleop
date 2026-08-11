@@ -38,6 +38,6 @@ Meta Quest  ──┘                 │
 - **RBY1 RPC**: Rainbow Robotics 측 내부 실시간 제어기.
 - **RBY1 UPC**: 사용자 PC 와 직접 통신하는 RBY1 측 상위 PC.
 - **Teleop PC**: 사용자(작업자) 측 워크스테이션. ROS 2 노드와 텔레오퍼레이션 / 데이터 수집 파이프라인이 실행되는 메인 호스트
-- **스트리밍 PC (NVIDIA Jetson)**: ZED·RealSense 카메라가 연결된 보드. `camera_launch.sh` 로 카메라 노드를 구동하고 ZED 영상을 RTSP 로 송출
+- **스트리밍 PC (NVIDIA Jetson)**: ZED·RealSense 카메라가 연결된 보드. `camera_launch.sh` 로 카메라 노드를 구동하고 ZED 스테레오 SBS 영상을 **RTP / H.264 over UDP (포트 5600)** 로 송출
 
-> 모든 호스트는 같은 `192.168.2.0/24` 서브넷에 고정 IP 로 묶이며, ROS 2 DDS 통신이 정상 동작하려면 양 호스트의 `ROS_DOMAIN_ID`(default: 1) 가 동일해야 합니다.
+> 모든 호스트는 같은 `192.168.2.0/24` 서브넷에 고정 IP 로 묶이며, ROS 2 통신이 정상 동작하려면 양 호스트의 `ROS_DOMAIN_ID`(default: 1) 와 `RMW_IMPLEMENTATION`(`rmw_zenoh_cpp`) 이 동일해야 합니다. 자세한 설정은 [통신 설정](../../software-install/configuration/) 을 참고하세요.

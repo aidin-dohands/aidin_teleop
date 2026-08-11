@@ -59,7 +59,7 @@ cd ~/Workspace/aidin_ws/src/aidin_rby1_teleop_bringup
 | window | 노드 | 역할 |
 | --- | --- | --- |
 | `zed` | `zed_wrapper zed_camera.launch.py` (`camera_model:=zedm`) | 머리 ZED 스테레오 |
-| `rtsp` | `zed_sbs_rtsp_node.py` | ZED 영상을 오퍼레이터 PC 로 RTSP 송출 (기본 `192.168.2.4:5600`) |
+| `rtsp` | `zed_sbs_rtsp_node.py` | ZED 스테레오 SBS 를 H.264 로 인코딩해 **RTP/UDP** 송출 (기본 `192.168.2.4:5600`, `--host` 로 변경) |
 | `rs` | `rs_multi.launch.py` | 머리·좌·우 RealSense 3대 |
 | `comp` | `rs_republish.launch.py` | RealSense color 압축(JPEG) 재발행 |
 
@@ -153,7 +153,7 @@ ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{
 ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{data: false}"
 ```
 
-`./logs/session_<ts>/episode_1/episode_1_0.mcap` 가 생성되었는지 확인합니다. 자세한 사용법은 [데이터 수집 → 녹화 절차](../../data-collection/recording/) 와 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 를 참고하세요.
+`~/data/mcap/session_<ts>/episode_1/episode_1_0.mcap` 가 생성되었는지 확인합니다 (`logger.launch.py` 의 `output_dir` 기본값이 `~/data/mcap` 입니다. `ros2 run ros2_mcap_recorder mcap_recorder` 로 노드를 직접 띄우면 기본값이 실행 위치 기준 `./logs` 입니다). 자세한 사용법은 [데이터 수집 → 녹화 절차](../../data-collection/recording/) 와 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) README 를 참고하세요.
 
 ## 7. 통합 실행
 
@@ -168,5 +168,6 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 ```
 
 > `vr_control:=true` 는 Meta Quest Unity 앱이 ROS-TCP 엔드포인트로 보내는 머리 자세로 머리(헤드) 제어를 활성화합니다. 머리 제어가 필요 없으면 생략하세요.
+
 
 세션·에피소드 녹화와 HDF5 변환 등 데이터 수집 절차는 [데이터 수집](../../data-collection/) 챕터를 참고하세요.

@@ -29,32 +29,39 @@ weight = 1
 | 토픽 | 메시지 | 비고 |
 | --- | --- | --- |
 | `/hmd_pose` | `geometry_msgs/PoseStamped` | Meta Quest HMD 머리 자세 |
+| `/vive_left/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 좌 손목 트래커 |
+| `/vive_right/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 우 손목 트래커 |
+| `/vive_waist/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 허리 트래커 |
 
-### 카메라 — RGB-D (Head / Wrist L / Wrist R)
+{{% notice style="note" title="HMD 토픽 이름" %}}
+`topics.yaml` 의 항목은 `/hmd_pose` 이지만, 현재 텔레옵 스택이 실제로 사용하는 HMD 자세 토픽은 `/vr/hmd_pose` 입니다 (`vr_controller.py` 의 `hmd_pose_topic` 기본값). HMD 자세를 녹화하려면 `topics.yaml` 의 해당 항목을 `/vr/hmd_pose` 로 맞춰야 합니다.
+{{% /notice %}}
+
+### 카메라 — RealSense (Head / Wrist L / Wrist R)
 
 | 토픽 | 메시지 |
 | --- | --- |
 | `/camera/head/color/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/head/color/image_raw` | `sensor_msgs/Image` |
+| `/camera/head/color/image_comp/compressed` | `sensor_msgs/CompressedImage` |
 | `/camera/head/depth/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/head/depth/image_rect_raw` | `sensor_msgs/Image` |
 | `/camera/left/color/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/left/color/image_raw` | `sensor_msgs/Image` |
+| `/camera/left/color/image_comp/compressed` | `sensor_msgs/CompressedImage` |
 | `/camera/left/depth/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/left/depth/image_rect_raw` | `sensor_msgs/Image` |
 | `/camera/right/color/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/right/color/image_raw` | `sensor_msgs/Image` |
+| `/camera/right/color/image_comp/compressed` | `sensor_msgs/CompressedImage` |
 | `/camera/right/depth/camera_info` | `sensor_msgs/CameraInfo` |
-| `/camera/right/depth/image_rect_raw` | `sensor_msgs/Image` |
 
-### 카메라 — Stereo RGB (Head ZED 등)
+- 컬러는 `realsense2_camera` 의 `/compressed`(데이터가 비어 있음) 가 아니라 `rs_republish.launch.py` 가 재발행하는 **`image_comp/compressed`** 를 녹화합니다.
+- **raw depth 이미지(`depth/image_rect_raw`) 는 기본 녹화 목록에서 제외**되어 있습니다. 
+
+### 카메라 — ZED 스테레오 (Head)
 
 | 토픽 | 메시지 |
 | --- | --- |
-| `/stereo/left/color/camera_info` | `sensor_msgs/CameraInfo` |
-| `/stereo/left/color/image_raw` | `sensor_msgs/Image` |
-| `/stereo/right/color/camera_info` | `sensor_msgs/CameraInfo` |
-| `/stereo/right/color/image_raw` | `sensor_msgs/Image` |
+| `/zed/zed_node/left/color/rect/image/camera_info` | `sensor_msgs/CameraInfo` |
+| `/zed/zed_node/left/color/rect/image/compressed` | `sensor_msgs/CompressedImage` |
+| `/zed/zed_node/right/color/rect/image/camera_info` | `sensor_msgs/CameraInfo` |
+| `/zed/zed_node/right/color/rect/image/compressed` | `sensor_msgs/CompressedImage` |
 
 ### 로봇 상태 — 포즈 브로드캐스터
 
@@ -170,9 +177,21 @@ dataset.hdf5
 
 ## 변환 도구
 
+변환기는 모두 `ros2_mcap_recorder` 패키지가 제공합니다.
+
 ```bash
-ros2 run aidin_rby1_teleop mcap_to_hdf5 \
-    --input  /data/raw/episode_0001.mcap \
-    --output /data/hdf5/episode_0001.hdf5 \
-    --config aidin_rby1_teleop/config/mcap_to_hdf5.yaml
+# 세션 일괄 변환 (권장) — 최신 session_* 자동 선택
+ros2 run ros2_mcap_recorder convert_session_to_hdf5
+
+# 단일 MCAP 변환
+ros2 run ros2_mcap_recorder convert_mcap_to_hdf5 \
+    --mcap ~/data/mcap/session_<ts>/episode_1/episode_1_0.mcap \
+    --out  ~/data/mcap/session_<ts>/episode_1/dataset_demo_0.hdf5
+
+# LeRobot 포맷
+ros2 run ros2_mcap_recorder convert_mcap_to_lerobot \
+    --mcap ~/data/mcap/session_<ts>/episode_1/episode_1_0.mcap \
+    --output-dir ~/data/mcap/session_<ts>/lerobot_dataset_ep0
 ```
+
+매핑 규칙은 패키지의 `config/mcap_to_hdf5.yaml` · `config/mcap_to_lerobot.yaml` 에 정의되어 있으며 `--config` 로 다른 파일을 지정할 수 있습니다. 전체 절차는 [후처리 및 검증](../postprocessing/) 을 참고하세요.

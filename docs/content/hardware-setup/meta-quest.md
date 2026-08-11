@@ -58,12 +58,16 @@ Quest Unity 앱은 헤드셋과 양손 포즈를 **약 60 Hz** 로 제어 PC 의
 | `/vr/left_hand_pose` | `geometry_msgs/PoseArray` | 왼손 관절 포즈 |
 | `/vr/right_hand_pose` | `geometry_msgs/PoseArray` | 오른손 관절 포즈 |
 
-제어 PC 측 엔드포인트는 `teleop_bringup.launch.py` 가 함께 띄우며, 단독 확인은 다음과 같습니다.
+제어 PC 측 엔드포인트는 `teleop_bringup.launch.py` 가 `use_tcp_endpoint:=true`(기본)로 함께 띄웁니다. 단독 확인은 다음과 같습니다.
 
 ```bash
-ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=0.0.0.0
+ros2 launch aidin_rby1_vr_teleop ros_tcp_endpoint.launch.py   # ROS_IP=0.0.0.0, ROS_TCP_PORT=10000
 ros2 topic hz /vr/hmd_pose
 ```
+
+{{% notice style="note" title="ROS-TCP-Endpoint 는 외부 패키지입니다" %}}
+`ros_tcp_endpoint` 는 [Unity Robotics Hub](https://github.com/Unity-Technologies/ROS-TCP-Endpoint) 의 오픈소스 패키지로, `aidin_rby1_teleop` 메타 저장소에 포함되어 있지 않습니다. 위 launch 는 이 패키지의 `default_server_endpoint` 노드를 실행할 뿐이므로, 워크스페이스에 별도로 clone·빌드해야 합니다 ([외부 저장소 / SDK](../../software-install/dependencies/#외부-저장소--sdk)).
+{{% /notice %}}
 
 > 머리(헤드) 자세로 로봇 머리를 제어하려면 [원격제어](../../teleoperation/operation/) 에서 `teleop_control.launch.py vr_control:=true` 로 실행합니다.
 

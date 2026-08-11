@@ -29,8 +29,43 @@ pip install numpy scipy h5py zarr pandas \
 > 위는 핵심 패키지만 나열한 것이며, 추가 의존 라이브러리·버전 핀 등은 각 패키지의 공식 README / 설치 가이드를 참조하세요.
 > - [mcap-ros2-support](https://github.com/foxglove/mcap/tree/main/python/mcap-ros2-support)
 
+## ROS 2 추가 패키지
+
+```bash
+sudo apt install -y \
+    ros-humble-rosbag2-storage-mcap \
+    ros-humble-rmw-zenoh-cpp \
+    ros-humble-image-transport ros-humble-compressed-image-transport \
+    ros-humble-realsense2-camera \
+    python3-pynput
+```
+
+- `rosbag2-storage-mcap` — MCAP 녹화 백엔드 (`ros2_mcap_recorder`)
+- `rmw-zenoh-cpp` — UPC ↔ Teleop PC 통신 ([통신 설정](../configuration/))
+- `image-transport` / `compressed-image-transport` — RealSense color 압축 재발행
+- `python3-pynput` — 텔레옵 전역 키보드 입력 (`keyboard_mode:=global`)
+
 ## SteamVR / MANUS / Quest
 
-- [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) (VIVE Tracker 인식용)
-- [MANUS Core](https://www.manus-meta.com/resources/downloads) (글로브 캘리브레이션·브릿지)
-- [ZED SDK](https://www.stereolabs.com/developers/release)
+- [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) (VIVE Tracker 인식용). GUI 애플리케이션으로 실행하며, 별도의 headless 실행 스크립트는 제공되지 않습니다.
+- [MANUS Core 2.3 Linux SDK](https://www.manus-meta.com/resources/downloads) (글로브 데이터 브릿지). 개발자 계정 필요
+- [ZED SDK](https://www.stereolabs.com/developers/release) (스트리밍 PC 의 ZED 스테레오 카메라)
+
+## 외부 저장소 / SDK
+
+아래 항목은 `aidin_rby1_teleop` 메타 저장소에 포함되지 않으므로 별도로 준비해야 합니다.
+
+| 항목 | 출처 | 필요한 경우 |
+| --- | --- | --- |
+| `ros_tcp_endpoint` | [Unity-Technologies/ROS-TCP-Endpoint](https://github.com/Unity-Technologies/ROS-TCP-Endpoint) (`main-ros2` 브랜치) | Meta Quest Unity 앱에서 머리·손 포즈를 받을 때 (기본 구성) |
+| MANUS SDK (`ManusSDK/`) | MANUS 개발자 포털 (`ManusSDK_v3.X.X/ROS2/ManusSDK`) | `manus_ros2` 빌드 시 항상 |
+
+```bash
+# ROS-TCP-Endpoint — 워크스페이스 src/ 아래에 clone 후 함께 빌드
+cd ~/Workspace/aidin_ws/src
+git clone -b main-ros2 https://github.com/Unity-Technologies/ROS-TCP-Endpoint.git
+colcon build --packages-select ros_tcp_endpoint
+```
+
+- ROS-TCP-Endpoint 는 `aidin_rby1_vr_teleop/launch/ros_tcp_endpoint.launch.py` 가 `ros_tcp_endpoint` 패키지의 `default_server_endpoint` 를 `ROS_IP=0.0.0.0`, `ROS_TCP_PORT=10000` 으로 실행합니다. 패키지가 없으면 `teleop_bringup.launch.py` 실행 시 이 include 가 실패하므로, Unity 앱을 쓰지 않는다면 `use_tcp_endpoint:=false` 로 끄세요.
+- MANUS SDK 배치와 `.so` 압축 해제 절차는 [MANUS Glove 셋업](../../hardware-setup/manus/#manus-sdk-배치-및-빌드) 을 참고하세요.
