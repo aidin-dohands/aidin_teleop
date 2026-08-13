@@ -52,9 +52,9 @@ ros2 topic hz <topic>    # 핵심 토픽이 기대 주기로 들어오는가
 
 | 장비 | 정상 신호 | 실패 시 대응 |
 |---|---|---|
-| VIVE Tracker | SteamVR Status 에서 트래커 녹색, jitter/dropout 없음 | 트래커 전원·페어링 재확인. [VIVE 셋업](../../hardware-setup/vive-tracker/) |
-| MANUS Glove | 좌/우 글로브 인식, 캘리브레이션 파일 로드됨 | 동글/페어링·캘리브레이션 재확인. [MANUS 셋업](../../hardware-setup/manus/) |
-| Meta Quest (HMD) | 시점 영상 수신, 지연 허용 범위 | 브라우저/서버 주소 재확인. [Meta Quest 셋업](../../hardware-setup/meta-quest/) |
+| VIVE Tracker | SteamVR Status 에서 트래커 녹색, `/vive_{left,right,waist}/vive_tracker_ros/raw_pose` 가 60 Hz 내외 | 트래커 전원·페어링 재확인. [VIVE 셋업](../../hardware-setup/vive-tracker/) |
+| MANUS Glove | 좌/우 글로브 인식, `/manus_glove_0` · `/manus_glove_1` 수신 | 동글(Metaglove + 라이선스) 인식 및 udev 규칙 재확인. [MANUS 셋업](../../hardware-setup/manus/) |
+| Meta Quest (HMD) | 시점 영상 수신, `/vr/hmd_pose` 수신 (머리 제어 사용 시) | Unity 앱의 송신 IP·ROS-TCP 엔드포인트 확인. [Meta Quest 셋업](../../hardware-setup/meta-quest/) |
 
 ## 5. 안전 확인
 

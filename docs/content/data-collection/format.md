@@ -35,9 +35,13 @@ weight = 1
 
 > Vive 트래커는 캘리브레이션 전 단계인 `raw_pose` 를 기록합니다. 부착 위치·용도는 [하드웨어 설정 → Vive Tracker](../../hardware-setup/vive-tracker/#부착-위치) 참고.
 
-### 카메라 — RGB-D (Head / Wrist L / Wrist R)
+{{% notice style="note" title="HMD 토픽 이름" %}}
+`topics.yaml` 의 항목은 `/hmd_pose` 이지만, 현재 텔레옵 스택이 실제로 사용하는 HMD 자세 토픽은 `/vr/hmd_pose` 입니다 (`vr_controller.py` 의 `hmd_pose_topic` 기본값). HMD 자세를 녹화하려면 `topics.yaml` 의 해당 항목을 `/vr/hmd_pose` 로 맞춰야 합니다.
+{{% /notice %}}
 
-컬러는 실제 JPEG 페이로드가 실리는 `image_comp/compressed` 스트림을 기록합니다.
+### 카메라 — RealSense (Head / Wrist L / Wrist R)
+
+컬러는 `realsense2_camera` 의 `/compressed`(페이로드가 비어 있음) 가 아니라 `rs_republish.launch.py` 가 재발행하는 실제 JPEG 스트림 **`image_comp/compressed`** 를 기록합니다.
 
 | 토픽 | 메시지 | 비고 |
 | --- | --- | --- |
@@ -55,7 +59,7 @@ weight = 1
 `/camera/*/depth/image_rect_raw` 는 대역폭이 커서 기본 `topics.yaml` 에 포함되지 않습니다 (`camera_info` 만 intrinsic 복원용으로 남겨 둠). 따라서 변환 시 depth 항목(`obs/image_head_depth`, LeRobot `head_depth`)은 경고와 함께 스킵됩니다. depth 를 학습에 쓰려면 `topics.yaml` 에 해당 토픽을 추가한 뒤 다시 녹화하세요.
 {{% /notice %}}
 
-### 카메라 — Stereo RGB (Head ZED)
+### 카메라 — ZED 스테레오 (Head)
 
 | 토픽 | 메시지 | 비고 |
 | --- | --- | --- |
@@ -239,16 +243,16 @@ LeRobot 포맷으로 변환하는 경우 두 손가락 명령은 `mcap_to_lerobo
 # 세션 일괄 변환 (권장) — 최신 session_* 자동 선택, <session>/dataset.hdf5 에 demo_* 누적
 ros2 run ros2_mcap_recorder convert_session_to_hdf5
 
-# 단일 에피소드 → HDF5
+# 단일 MCAP → HDF5
 ros2 run ros2_mcap_recorder convert_mcap_to_hdf5 \
-    --mcap logs/session_<ts>/episode_1/episode_1_0.mcap \
-    --out  logs/session_<ts>/episode_1/dataset_demo_0.hdf5
+    --mcap ~/data/mcap/session_<ts>/episode_1/episode_1_0.mcap \
+    --out  ~/data/mcap/session_<ts>/episode_1/dataset_demo_0.hdf5
 
-# 단일 에피소드 → LeRobot 데이터셋
+# 단일 MCAP → LeRobot 데이터셋
 ros2 run ros2_mcap_recorder convert_mcap_to_lerobot \
-    --mcap       logs/session_<ts>/episode_1/episode_1_0.mcap \
-    --output-dir logs/session_<ts>/lerobot_dataset_ep0 \
+    --mcap       ~/data/mcap/session_<ts>/episode_1/episode_1_0.mcap \
+    --output-dir ~/data/mcap/session_<ts>/lerobot_dataset_ep0 \
     --episode-index 0
 ```
 
-`--config` 를 생략하면 패키지에 포함된 `mcap_to_hdf5.yaml` / `mcap_to_lerobot.yaml` 매핑을 사용합니다. CLI 옵션 전체 목록과 출력 위치는 [후처리 및 검증](../../data-collection/postprocessing/) 참고.
+매핑 규칙은 패키지의 `config/mcap_to_hdf5.yaml` · `config/mcap_to_lerobot.yaml` 에 정의되어 있으며 `--config` 로 다른 파일을 지정할 수 있습니다. 전체 절차는 [후처리 및 검증](../../data-collection/postprocessing/) 을 참고하세요.

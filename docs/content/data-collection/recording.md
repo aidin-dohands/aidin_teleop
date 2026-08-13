@@ -7,11 +7,19 @@ weight = 2
 
 ## 1. 녹화 노드 기동
 
+통합 bringup(`teleop_bringup.launch.py`)을 실행하면 로거가 함께 기동되므로 보통 따로 띄울 필요가 없습니다. 단독으로 띄울 때는 launch 를 사용합니다.
+
 ```bash
-ros2 run ros2_mcap_recorder mcap_recorder
+ros2 launch aidin_rby1_teleop_bringup logger.launch.py
 ```
 
-옵션을 지정해 실행할 수도 있습니다.
+| launch 인자 | 기본값 | 설명 |
+| --- | --- | --- |
+| `config` | `ros2_mcap_recorder` 의 `config/topics.yaml` | 녹화 대상 토픽 목록 |
+| `output_dir` | `~/data/mcap` | 세션 디렉터리를 만들 부모 디렉터리 |
+| `image_format` | `compressed` | RealSense color 저장 형식 (`raw` / `compressed`) |
+
+노드를 직접 실행할 수도 있습니다. 이때 `--output-dir` 기본값은 **실행 위치 기준 `./logs`** 로 launch 와 다릅니다.
 
 ```bash
 ros2 run ros2_mcap_recorder mcap_recorder \
@@ -21,6 +29,7 @@ ros2 run ros2_mcap_recorder mcap_recorder \
 
 - `--config`: 녹화 대상 토픽 목록 YAML (기본: 패키지의 `config/topics.yaml`). 기본 토픽 구성은 [데이터 포맷 → 기록 대상 토픽](../format/#기록-대상-토픽) 참고.
 - `--output-dir`: 세션 디렉터리를 만들 부모 디렉터리 (기본: `./logs`).
+- `--image-format`: `raw` / `compressed`. 기본 `topics.yaml` 의 컬러 토픽은 `image_comp/compressed` 라 이 옵션의 적용 대상이 아니므로, 형식을 바꾸려면 `topics.yaml` 을 직접 수정합니다.
 
 토픽 자동 검출이 끝나면 노드 로그에 `모든 타겟 토픽의 타입을 성공적으로 찾았습니다!` 메시지가 출력됩니다.
 
@@ -59,7 +68,7 @@ ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{
 녹화가 끝난 뒤 출력 디렉터리는 다음과 같이 구성됩니다.
 
 ```text
-logs/
+~/data/mcap/                        # logger.launch.py 의 output_dir 기본값
 └── session_20260524_153000/
     ├── episode_1/
     │   ├── episode_1_0.mcap

@@ -57,13 +57,13 @@ ros2 launch aidin_rby1_description description.launch.py   # URDF 확인 (hand_m
 ```
 ~/Workspace/aidin_ws/
 └── src/
-    └── aidin_rby1_teleop/        # 메타패키지 (하위는 git submodule)
-        ├── aidin_rby1_description    # RViz 시각화 · 좌표계 참조용
-        ├── aidin_rby1_teleop_bringup # 통합 launch 진입점 (robot_launch.sh, teleop_bringup.launch.py 등)
-        ├── aidin_rby1_vr_teleop      # Meta Quest VR HMD 입력 노드
+    └── aidin_rby1_teleop/        # 메타 저장소 (하위 6개는 모두 git submodule)
+        ├── aidin_rby1_teleop_bringup # 통합 launch 진입점 (robot_launch.sh, camera_launch.sh, teleop_bringup.launch.py 등)
+        ├── aidin_rby1_vr_teleop      # VR HMD 입력 
         ├── aidin_rby1_vive_teleop    # VIVE Tracker 입력 + 키보드/페달 상태머신
-        ├── aidin_manus               # MANUS Glove 손가락 입력 노드
-        └── ros2_mcap_recorder        # MCAP 녹화 · HDF5 변환 도구
+        ├── aidin_manus               # MANUS Glove 손가락 입력 노드 
+        ├── vive_tracker_ros2         # OpenVR/SteamVR 트래커 드라이버
+        └── ros2_mcap_recorder        # MCAP 녹화 · HDF5/LeRobot 변환 도구
 ```
 
 ### 소스 가져오기
@@ -72,6 +72,19 @@ ros2 launch aidin_rby1_description description.launch.py   # URDF 확인 (hand_m
 mkdir -p ~/Workspace/aidin_ws/src && cd ~/Workspace/aidin_ws/src
 git clone --recursive https://github.com/aidin-dohands/aidin_rby1_teleop.git
 ```
+
+메타 저장소에 포함되지 않는 항목은 따로 준비합니다.
+
+```bash
+# Unity 앱(ROS-TCP) 업링크를 쓸 때 필요 — 외부 오픈소스 패키지 (Unity Robotics Hub)
+git clone -b main-ros2 https://github.com/Unity-Technologies/ROS-TCP-Endpoint.git
+
+# MANUS SDK 본체는 저장소에 포함되지 않음 → aidin_manus/ManusSDK 아래에 배치 후 lib 압축 해제
+cd aidin_rby1_teleop/aidin_manus/ManusSDK/lib
+unzip libManusSDK_Integrated.zip
+```
+
+상세는 [MANUS Glove 셋업](../../hardware-setup/manus/#manus-sdk-배치-및-빌드) 과 [의존성 설치](../dependencies/#외부-저장소--sdk) 를 참고하세요.
 
 ### 의존성 해소 · 빌드
 
