@@ -5,11 +5,10 @@ weight = 2
 
 ## 하드웨어 / SDK
 
+- [AIDIN Robotics 공식 사이트](https://www.aidinrobotics.co.kr/)
+- [AIDIN Hand Gen2 ROS 2 wrapper (aidin-hand2-ros2)](https://github.com/aidinrobotics/aidin-hand2-ros2)
+- [AIDIN Hand Gen2 SDK (aidin-hand2-sdk)](https://github.com/aidinrobotics/aidin-hand2-sdk)
 - [Rainbow Robotics RBY1 공식 사이트](https://www.rainbow-robotics.com/)
-- [HTC VIVE Tracker](https://www.vive.com/us/accessory/tracker3/)
-- [SteamVR](https://store.steampowered.com/app/250820/SteamVR/)
-- [MANUS](https://www.manus-meta.com/)
-- [Meta Quest for Developers](https://developer.oculus.com/)
 
 ## ROS / 데이터
 

@@ -4,7 +4,7 @@ type = "home"
 +++
 
 
-휴머노이드 로봇 **RBY1** 과 **Tesollo DG5F** 다지 그리퍼를 결합한 원격제어(Teleoperation) 시스템의 공식 매뉴얼입니다.
+휴머노이드 로봇 **RBY1** 과 **AIDIN Hand Gen2** 다지 로봇 핸드를 결합한 원격제어(Teleoperation) 시스템의 공식 매뉴얼입니다.
 
 본 문서는 다음을 다룹니다.
 

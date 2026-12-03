@@ -76,28 +76,41 @@ SDK 는 `aidin_manus/ManusSDK` (저장소 루트 바로 아래) 입니다. `manu
 
 - [MANUS Prime 3 Mocap — Calibration (공식 가이드)](https://docs.manus-meta.com/2.3.0/Products/Prime%203%20Mocap/Calibration/)
 
-### 2. 글로브 → DG5F 매핑 캘리브레이션 (선택)
+### 2. 글로브 → AIDIN Hand Gen2 매핑 캘리브레이션 (선택)
 
-운영 기본 구성인 `manus_to_tesollo_dg5f.py` 는 스크립트 상단의 매핑 상수를 그대로 사용하므로 별도
-캘리브레이션 파일이 필요 없습니다.
+`manus_to_aidin_gen2.py` 는 관절마다 아래 1차식으로 글로브 각도를 로봇 손 관절로 옮깁니다.
 
-사용자 손 크기에 맞춰 관절별 SCALE/OFFSET 을 회귀로 구하고 싶을 때만 `manus_to_tesollo_son.py`
-계열을 사용합니다. 이 스크립트들은 `ros2 run` 으로 설치되지 않으므로
-`aidin_manus/manus_ros2/client_scripts/` 에서 `python3` 로 직접 실행합니다.
-
-```bash
-cd ~/Workspace/aidin_ws/src/aidin_rby1_teleop/aidin_manus/manus_ros2/client_scripts
-
-# 캘리브레이션 수행 → left_cal.npz 생성
-python3 calibrate_son_scale_offset.py --side left  --out left_cal.npz
-python3 calibrate_son_scale_offset.py --side right --out right_cal.npz
-
-# 생성된 캘리브 파일로 실행
-python3 manus_to_tesollo_son.py --left-cal left_cal.npz --right-cal right_cal.npz
+```
+cmd_rad = clip((manus_rad[SRC] * SCALE + OFFSET) * MASKING, JOINT_MIN, JOINT_MAX)
 ```
 
-- `*.npz` 는 저장소에 포함되지 않는 **사용자별 산출물**입니다. 위 절차로 각자 생성합니다.
-- 자세 추가 캡처·재캡처(`recapture_manus.py`) 등 전체 절차는 저장소의 [`manus_ros2/client_scripts/CALIBRATION.md`](https://github.com/aidin-dohands/aidin_manus/blob/main/manus_ros2/client_scripts/CALIBRATION.md) 를 참고하세요.
-- npz 로드에 실패하면 스크립트가 경고 후 하드코딩된 기본값으로 폴백합니다.
+팀 공용 기본 계수(`profiles/calib/aidin_gen2__default__{left,right}.npz`)가 저장소에 포함되어 있으므로 **별도 캘리브레이션 없이 바로 동작**합니다. 손 크기가 많이 달라 추종이 어색할 때만 개인 계수를 만듭니다.
 
+```bash
+source ~/Workspace/aidin_ws/install/setup.bash
+# (권장) 프로파일 저장 위치 고정 — colcon build 시 설치 트리가 덮이는 것을 방지
+export AIDIN_MANUS_PROFILE_DIR=~/aidin_manus_profiles
 
+# [1] 로봇 손 자세집합 — 핸드 모델당 1회, 팀 공용
+ros2 run manus_ros2 capture_hand_state.py --hand aidin_gen2 --side left
+ros2 run manus_ros2 capture_hand_state.py --hand aidin_gen2 --side right
+
+# [2] 같은 자세를 글로브로 캡처 — 사용자마다
+ros2 run manus_ros2 capture_manus_state.py --user jm --side left
+ros2 run manus_ros2 capture_manus_state.py --user jm --side right
+
+# [3] 자세 이름끼리 짝지어 관절별 회귀 → profiles/calib/aidin_gen2__jm__<side>.npz
+ros2 run manus_ros2 calibrate_scale_offset.py --hand aidin_gen2 --user jm
+```
+
+만든 계수는 원격제어 실행 시 `manus_user` 인자로 고릅니다.
+
+```bash
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2 manus_user:=jm
+```
+
+- **자세 이름이 로봇 손 프로파일과 글로브 프로파일을 잇는 유일한 키**입니다. [1] 과 [2] 에서 같은 이름을 쓰세요.
+- 개인 `*.npz` 는 커밋하지 않는 **사용자별 산출물**입니다.
+- 계수 파일을 찾지 못하면 경고 후 기본 계수(또는 항등 매핑)로 동작합니다. 시작 로그의 `[left] 캘리브 로드: ...` 줄로 실제 적용된 계수를 확인하세요.
+- Gen2 는 촉각 기반이라 촉각 → 글로브 진동(햅틱) 매핑은 아직 없습니다.
+- 전체 절차는 저장소의 [`manus_ros2/client_scripts/CALIBRATION.md`](https://github.com/aidin-dohands/aidin_manus/blob/main/manus_ros2/client_scripts/CALIBRATION.md) 를 참고하세요.

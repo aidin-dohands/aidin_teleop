@@ -7,7 +7,7 @@ weight = 1
 
 ![RBY1 Model A](/images/rby1-a.png?width=300px)
 
-[Rainbow Robotics](https://www.rainbow-robotics.com/) 의 휴머노이드 플랫폼. 본 시스템은 RBY1 의 상체(토크 7-DOF × 2 암 + 토르소 + 헤드)에 [Tesollo DG5F](#tesollo-dg5f) 다지 그리퍼를 부착하여 양손 매니퓰레이션을 수행합니다.
+[Rainbow Robotics](https://www.rainbow-robotics.com/) 의 휴머노이드 플랫폼. 본 시스템은 RBY1 의 상체(토크 7-DOF × 2 암 + 토르소 + 헤드)에 [AIDIN Hand Gen2](#aidin-hand-gen2) 다지 로봇 핸드를 부착하여 양손 매니퓰레이션을 수행합니다.
 
 ### 모델 라인업
 
@@ -51,38 +51,41 @@ weight = 1
 - 공식 하드웨어 문서: <https://rainbowrobotics.github.io/rby1-dev/hardware/overview.html>
 
 
-## Tesollo DG5F
+## AIDIN Hand Gen2
 
-[Tesollo (Delto)](https://www.tesollo.com/) 의 5지 다관절 로봇 그리퍼. RBY1 의 양 손목 FT 센서 플랜지(`FT_sensor_L` / `FT_sensor_R`)에 좌·우(DG5F-L / DG5F-R) 각각 장착되어 본 시스템의 엔드이펙터로 동작합니다.
+[AIDIN Robotics](https://www.aidinrobotics.co.kr/) 의 촉각 센서 일체형 다지 로봇 핸드. RBY1 의 양 손목(`link_left_arm_6` / `link_right_arm_6`) 플랜지에 마운팅 어댑터로 좌·우 각각 장착되어 본 시스템의 엔드이펙터로 동작합니다.
 
 ### 제품 개요
 
-![Tesollo DG5F](/images/DG-5F-6-1.webp?width=300px)
-
 #### 주요 특징
 
-- **5지 × 4관절 = 손당 20 DoF** 다관절 그리퍼로 정밀한 핸드 매니퓰레이션 수행
-- 손끝 **6축 F/T 센서 5개** 내장 (모델에 따라 촉각 어레이 옵션) → MANUS 글로브 햅틱 피드백 및 접촉 데이터 활용
-- **Modbus TCP/IP** 통신 (link-local 이더넷, port 502) — 별도 EtherCAT 마스터·필드버스 배선 불필요
-- **위치-PID → 토크(effort)** 제어 방식. effort 상한(proximal 1.0 Nm / distal 0.5 Nm)을 하드웨어 인터페이스에서 클램프하여 파지력 보호
+- **손당 21 DoF (active 16 + passive 5)** — 엄지 4 DoF, 나머지 손가락 3 DoF. 각 손가락 끝 관절(`*_joint4`)은 커플링으로 따라 움직이는 passive 관절
+- **촉각 센서 143점** 내장 (손가락 85 + 손바닥 58), 100 Hz 샘플링 → 접촉 데이터 수집에 활용
+- **CAN FD** 통신 (손당 버스 1개, 1 / 5 Mbit/s), 500 Hz 제어 루프
+- SDK 가 joint ↔ actuator kinematics 와 도달 범위 투영을 처리하고, ROS 2 에는 `ros2_control` wrapper(`aidin_hand2_*`)로 붙음
 
 #### Specification
 
 | Index | Unit | Value |
 | --- | --- | --- |
-| Fingers | EA | 5 (Finger 1 = thumb) |
-| Degree of Freedom (Finger) | DoF | 4 |
-| Degree of Freedom (Hand) | DoF | 20 |
-| 모델 (좌/우) | — | DG5F-L (ID 24338) / DG5F-R (ID 24354) |
-| 관절 토크 스펙 (URDF) | Nm | 7.5 (제어 상한은 effort limiter 로 1.0 / distal 0.5) |
-| 관절 최대 속도 | rad/s | π (≈3.14) |
-| Finger-tip sensor | EA | 5 (6축 F/T, 모델별 촉각 어레이 옵션) |
-| 통신 | — | Modbus TCP/IP (port 502) |
-| Payload / 파지력 / 치수 / 무게 | — | 제조사 공식 자료 참조 <!-- TODO: Tesollo 공식 스펙 확인 후 기입 --> |
+| Degree of Freedom (Hand) | DoF | 21 (active 16, passive 5) |
+| Degree of Freedom (Finger) | DoF | thumb 4, finger 3 |
+| Fingertip force | N | 23 |
+| Payload | kg | 28 |
+| Joint speed | °/s | 140 |
+| Size | mm | 220 × 95 × 75.5 |
+| Weight | kg | 1.25 |
+| Tactile sensor | EA | 143 (finger 85, palm 58) |
+| Tactile sampling rate | Hz | 100 |
+| Communication | — | CAN FD (arbitration 1 Mbit/s / data 5 Mbit/s) |
+| Control rate | Hz | 500 |
+| Power | — | DC 12 V |
+| Mount | — | ISO 9409-1-50-4-M6 |
+| Hand type | — | A, B, C (SDK 빌드 시 선택) |
 
-> 관절 위치 한계는 [`tesollo_hand_description`](https://github.com/tesollodelto/dg5f_ros2) 의 `urdf/dg5f_{left,right}.xacro` 에 정의됩니다. 페이로드·파지력·외형 치수·무게 등 물리 스펙은 소프트웨어 패키지에 문서화되어 있지 않으므로 Tesollo 공식 자료를 확인하세요.
+> 관절 이름·회전 방향은 [joint viewer](https://aidinrobotics.github.io/aidin-hand2-ros2/) 에서 직접 움직여 볼 수 있습니다. 관절·actuator 배열 순서와 촉각 센서 번호는 제조사 문서 [Specification](https://github.com/aidinrobotics/aidin-hand2-ros2/blob/main/docs/ko/01_specification.md) 을 참고하세요.
 
-출처: <https://www.tesollo.com/>
+출처: <https://github.com/aidinrobotics/aidin-hand2-ros2>
 
 ## VIVE Tracker
 
@@ -94,7 +97,7 @@ weight = 1
 
 ## MANUS Glove
 
-[MANUS Meta](https://www.manus-meta.com/) 의 데이터/햅틱 글로브. 작업자 손가락 관절을 실시간으로 측정하여 [Tesollo DG5F](#tesollo-dg5f) 20 DoF 관절로 리타게팅하고, 손끝 F/T 센서 값을 햅틱 모듈의 그립 피드백으로 전달합니다.
+[MANUS Meta](https://www.manus-meta.com/) 의 데이터/햅틱 글로브. 작업자 손가락 관절을 실시간으로 측정하여 [AIDIN Hand Gen2](#aidin-hand-gen2) 의 active 16 DoF 관절로 리타게팅합니다. (Gen2 는 촉각 기반이라 촉각 → 햅틱 진동 매핑은 아직 제공되지 않습니다.)
 
 ![MANUS Metagloves Pro Haptic](/images/manus_haptic.webp?width=200px)
 

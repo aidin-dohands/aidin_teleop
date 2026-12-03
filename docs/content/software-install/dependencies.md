@@ -45,9 +45,21 @@ sudo apt install -y \
 - `image-transport` / `compressed-image-transport` — RealSense color 압축 재발행
 - `python3-pynput` — 텔레옵 전역 키보드 입력 (`keyboard_mode:=global`)
 
+## AIDIN Hand Gen2 (RBY1 UPC)
+
+```bash
+sudo apt install -y \
+    can-utils python3-vcstool ros-dev-tools ros-humble-ros2controlcli
+```
+
+- `can-utils` — `candump` 등 CAN-FD 수신 확인 도구
+- `python3-vcstool` — `aidin_hand2.repos` 로 검증된 SDK 버전 받기 (`vcs import`)
+- `ros2controlcli` — `ros2 control list_controllers` / `list_hardware_components`
+- AIDIN Hand Gen2 SDK 는 CMake 로 따로 설치합니다 → [워크스페이스 구성 → AIDIN Hand Gen2 SDK 설치](../workspace/#aidin-hand-gen2-sdk-설치)
+
 ## SteamVR / MANUS / Quest
 
-- [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) (VIVE Tracker 인식용). GUI 애플리케이션으로 실행하며, 별도의 headless 실행 스크립트는 제공되지 않습니다.
+- [SteamVR](https://store.steampowered.com/app/250820/SteamVR/) (VIVE Tracker 인식용). **설치만 필요**하며, 실행은 [`vt_toolkit`](https://github.com/aidinrobotics/vt_toolkit) 이 headless vrserver 로 대신합니다 (Steam 클라이언트·SteamVR 창 불필요). 트래커 전용 모드 설정은 [VIVE Tracker 셋업](../../hardware-setup/vive-tracker/#사전-준비--steamvr-설치--vt_toolkit) 참고.
 - [MANUS Core 2.3 Linux SDK](https://www.manus-meta.com/resources/downloads) (글로브 데이터 브릿지). 개발자 계정 필요
 - [ZED SDK](https://www.stereolabs.com/developers/release) (스트리밍 PC 의 ZED 스테레오 카메라)
 
@@ -59,6 +71,7 @@ sudo apt install -y \
 | --- | --- | --- |
 | `ros_tcp_endpoint` | [Unity-Technologies/ROS-TCP-Endpoint](https://github.com/Unity-Technologies/ROS-TCP-Endpoint) (`main-ros2` 브랜치) | Meta Quest Unity 앱에서 머리·손 포즈를 받을 때 (기본 구성) |
 | MANUS SDK (`ManusSDK/`) | MANUS 개발자 포털 (`ManusSDK_v3.X.X/ROS2/ManusSDK`) | `manus_ros2` 빌드 시 항상 |
+| `aidin-hand2-ros2` · `aidin-hand2-sdk` | [aidinrobotics/aidin-hand2-ros2](https://github.com/aidinrobotics/aidin-hand2-ros2) · [aidinrobotics/aidin-hand2-sdk](https://github.com/aidinrobotics/aidin-hand2-sdk) | **RBY1 UPC** 에서 핸드를 구동할 때 항상 ([워크스페이스 구성](../workspace/#rby1-upc)) |
 
 ```bash
 # ROS-TCP-Endpoint — 워크스페이스 src/ 아래에 clone 후 함께 빌드

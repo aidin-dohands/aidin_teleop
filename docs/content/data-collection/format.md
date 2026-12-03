@@ -29,11 +29,17 @@ weight = 1
 | 토픽 | 메시지 | 비고 |
 | --- | --- | --- |
 | `/hmd_pose` | `geometry_msgs/PoseStamped` | Meta Quest HMD 머리 자세 |
-| `/vive_left/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 작업자 좌 손목 트래커 (자세 + twist) |
-| `/vive_right/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 작업자 우 손목 트래커 (자세 + twist) |
-| `/vive_waist/vive_tracker_ros/raw_pose` | `nav_msgs/Odometry` | 작업자 허리 트래커 (기준 좌표계) |
+| `/tracker/left_hand/pose` | `geometry_msgs/PoseStamped` | 작업자 좌 손목 트래커 — 원격제어 입력 (REP-103 world · 몸 축) |
+| `/tracker/right_hand/pose` | `geometry_msgs/PoseStamped` | 작업자 우 손목 트래커 — 원격제어 입력 |
+| `/tracker/waist/pose` | `geometry_msgs/PoseStamped` | 작업자 허리 트래커 (기준 좌표계) — 원격제어 입력 |
+| `/vive/{left_hand,right_hand,waist}/pose` | `geometry_msgs/PoseStamped` | `vt_ros2` 원본 포즈 (OpenVR Y-up 좌표계) |
+| `/vive/{left_hand,right_hand}/twist` | `geometry_msgs/TwistStamped` | `vt_ros2` 원본 속도 (좌·우 손목) |
 
-> Vive 트래커는 캘리브레이션 전 단계인 `raw_pose` 를 기록합니다. 부착 위치·용도는 [하드웨어 설정 → Vive Tracker](../../hardware-setup/vive-tracker/#부착-위치) 참고.
+> `/tracker/*/pose` 는 `tracker_bridge` 가 `vt_ros2` 원본(`/vive/*`)을 REP-103 좌표계로 변환한 값으로, 원격제어가 실제로 사용한 입력입니다. 부착 위치·토픽 구성은 [하드웨어 설정 → VIVE Tracker](../../hardware-setup/vive-tracker/#토픽-구성) 참고.
+
+{{% notice style="note" title="구 트래커 토픽" %}}
+이전 드라이버(`vive_tracker_ros2`)로 녹화한 데이터에는 `/vive_{left,right,waist}/vive_tracker_ros/raw_pose` (`nav_msgs/Odometry`)가 들어 있습니다. `aidin_rby1_vive_teleop` 의 `vive_replay` 는 새 토픽이 없으면 이 구 토픽을 변환해 재생합니다.
+{{% /notice %}}
 
 {{% notice style="note" title="HMD 토픽 이름" %}}
 `topics.yaml` 의 항목은 `/hmd_pose` 이지만, 현재 텔레옵 스택이 실제로 사용하는 HMD 자세 토픽은 `/vr/hmd_pose` 입니다 (`vr_controller.py` 의 `hmd_pose_topic` 기본값). HMD 자세를 녹화하려면 `topics.yaml` 의 해당 항목을 `/vr/hmd_pose` 로 맞춰야 합니다.
@@ -82,8 +88,8 @@ weight = 1
 | --- | --- | --- |
 | `/left_wrist_ft_sensor_broadcaster/wrench` | `geometry_msgs/WrenchStamped` | 좌 손목 6-DoF FT |
 | `/right_wrist_ft_sensor_broadcaster/wrench` | `geometry_msgs/WrenchStamped` | 우 손목 6-DoF FT |
-| `/left_ft_sensor_broadcaster/wrench` | `sensor_msgs/MultiDOFJointState` | 좌 손가락 FT (5 손가락 묶음) |
-| `/right_ft_sensor_broadcaster/wrench` | `sensor_msgs/MultiDOFJointState` | 우 손가락 FT (5 손가락 묶음) |
+
+> AIDIN Hand Gen2 에는 손가락 F/T 센서가 없습니다. 손의 접촉 정보는 아래 [핸드 상태 — AIDIN Hand Gen2](#핸드-상태--aidin-hand-gen2) 의 촉각 배열로 기록합니다.
 
 ### 컨트롤러 명령
 
@@ -95,31 +101,45 @@ weight = 1
 | `/aidin_rby1_mobile_controller/odom` | `nav_msgs/Odometry` | 모바일 베이스 오도메트리 |
 | `/aidin_rby1_joint_controller/command_interfaces` | — | 컨트롤러 → 하드웨어 인터페이스 chained 명령 |
 
-### 손가락 관절 명령 — Tesollo DG5F
+### 손가락 관절 명령 — AIDIN Hand Gen2
 
-손가락 목표값은 팔 명령과 분리되어, ros2_control `pid_controller` 의 **reference 토픽** 으로 들어옵니다. 손당 20 DoF (손가락 5개 × 관절 4개) 입니다.
+Gen2 손가락 목표값은 별도 토픽이 아니라 팔·허리와 같은 **`/aidin_rby1_joint_controller/joint_state_command`** (`sensor_msgs/JointState`) 로 들어옵니다. `manus_to_aidin_gen2.py` 가 양손 active 관절 32 개(손당 16)를 한 메시지에 담아 보내고, 컨트롤러는 **관절 이름으로** 매칭합니다. 손이 하나만 연결되어 있으면 그 손의 이름만 실립니다.
+
+| 필드 | 내용 |
+| --- | --- |
+| `name` | `{side}_thumb_joint0~3`, `{side}_{index,middle,ring,baby}_joint1~3` (손당 16) |
+| `position` | 목표 관절 각도 [rad] |
+
+관절 이름 규칙과 전체 목록은 [시스템 구조 → 소프트웨어](../../architecture/software/#aidin-hand-gen2-손-손당-21-관절--active-16--passive-5-좌우-합-42) 참고.
+
+### 핸드 상태 — AIDIN Hand Gen2
 
 | 토픽 | 메시지 | 비고 |
 | --- | --- | --- |
-| `/tesollo_dg5f_left_pid_controller/reference` | `control_msgs/MultiDOFCommand` | 좌 손가락 명령 (DG5F 20 DoF) |
-| `/tesollo_dg5f_right_pid_controller/reference` | `control_msgs/MultiDOFCommand` | 우 손가락 명령 (DG5F 20 DoF) |
+| `/left_hand_state_broadcaster/hand_state` | `aidin_hand2_msgs/HandState` | 좌 핸드 관측 스냅샷 (컨트롤러 주기 200 Hz) |
+| `/right_hand_state_broadcaster/hand_state` | `aidin_hand2_msgs/HandState` | 우 핸드 관측 스냅샷 |
+| `/left_diagnostics_broadcaster/hand_diagnostics` | `aidin_hand2_msgs/HandDiagnostics` | 좌 lifecycle · homing · fault (20 Hz) |
+| `/right_diagnostics_broadcaster/hand_diagnostics` | `aidin_hand2_msgs/HandDiagnostics` | 우 lifecycle · homing · fault (20 Hz) |
 
-`control_msgs/MultiDOFCommand` 구조:
+`aidin_hand2_msgs/HandState` 주요 필드:
 
 | 필드 | 타입 | 내용 |
 | --- | --- | --- |
-| `dof_names` | `string[]` | DoF 이름 배열 (`lj_dg_1_1` … `lj_dg_5_4`) |
-| `values` | `float64[]` | 목표 **위치** [rad] — 기록·변환의 기본 필드 |
-| `values_dot` | `float64[]` | 목표 **속도** [rad/s] — 위치만 추종하는 컨트롤러는 비워서 발행 |
+| `joint_position` | `float64[21]` | 관절 각도 [rad] (passive `*_joint4` 포함) |
+| `actuator_position` / `actuator_velocity` / `actuator_current` | `int32[16]` / `int32[16]` / `int16[16]` | encoder count / rpm / mA |
+| `tactile_{thumb,index,middle,ring,baby}` | `int32[17]` ×5 | 손가락 촉각 (무단위 raw, bias 설정 시 bias 와의 차이) |
+| `tactile_palm1_upper` / `tactile_palm1_lower` / `tactile_palm2` | `int32[20]` / `int32[20]` / `int32[18]` | 손바닥 촉각 |
+| `command_state` | `CommandState` | 이번 cycle 에 적용된 명령 (입력 모드 · 목표값 · 명령 경로) |
 
-DoF 이름 규칙은 `/joint_states` 의 손 관절 이름과 동일합니다 (`{l,r}j_dg_<f>_<j>`).
+> 촉각 센서 번호와 배열 인덱스 대응은 제조사 문서 [Specification → Tactile 센서](https://github.com/aidinrobotics/aidin-hand2-ros2/blob/main/docs/ko/01_specification.md#3-tactile-센서) 를 참고하세요. 녹화 전에 `/{side}_hand_control/set_tactile_bias` 로 무부하 상태를 0 으로 잡아 두면 세션 간 비교가 쉬워집니다.
 
-- `l`/`r` = 좌/우, `<f>` = 손가락 (1 엄지 · 2 검지 · 3 중지 · 4 약지 · 5 소지)
-- `<j>` = 관절 (1 벌림 · 2 MCP 굽힘 · 3 PIP 굽힘 · 4 DIP 굽힘)
-- 예: `lj_dg_1_2` = 왼손 엄지 MCP, `rj_dg_3_4` = 오른손 중지 DIP
+{{% notice style="warning" title="녹화기 설정 갱신 필요" %}}
+현재 `ros2_mcap_recorder` 의 `config/topics.yaml` 과 `config/mcap_to_hdf5.yaml` 은 **아직 Tesollo DG5F 기준**입니다 (`/tesollo_dg5f_*_pid_controller/reference`, 손당 20 DoF). Gen2 로 수집하려면 다음을 반영해야 합니다.
 
-전체 관절 목록은 [시스템 구조 → 소프트웨어](../../architecture/software/#tesollo-dg5f-손-손당-20-dof-좌우-합-40) 참고.
-
+- `topics.yaml` 에 `/{left,right}_hand_state_broadcaster/hand_state` 와 `/{left,right}_diagnostics_broadcaster/hand_diagnostics` 추가 (`/aidin_rby1_joint_controller/joint_state_command` 는 이미 포함)
+- `mcap_to_hdf5.yaml` 의 `joint_hand_L/R` 관절 이름을 Gen2 이름으로 교체하고, `action_hand_L/R` 을 `joint_state_command` 에서 손 관절 이름으로 뽑도록 변경
+- 촉각 배열을 HDF5 로 내보내는 매핑 추가
+{{% /notice %}}
 
 ### 하드웨어 인터페이스 명령 echo
 
@@ -141,8 +161,8 @@ dataset.hdf5
         ├── actions/                      # 명령 스트림 (source 별로 분리 저장)
         │   ├── action_joint               # (N, J)   joint_state_command (팔·토르소·머리)
         │   ├── action_pose                # (N, 7*K) pose_array_command
-        │   ├── action_hand_L              # (N, 20)  DG5F 좌 손가락 명령
-        │   ├── action_hand_R              # (N, 20)  DG5F 우 손가락 명령
+        │   ├── action_hand_L              # (N, 16)  Gen2 좌 손가락 명령 (active 16)
+        │   ├── action_hand_R              # (N, 16)  Gen2 우 손가락 명령 (active 16)
         │   │     attrs: description, field, dof_names, joint_names, units, source_topic
         │   ├── action_twist               # (N, 6)   cmd_vel_unstamped
         │   ├── command_joint              # (N, J)   command_interfaces (HW 전달값)
@@ -155,8 +175,8 @@ dataset.hdf5
             │  # ── 관절 (proprioception) ──
             ├── joint_arm_L                # (N, 7)
             ├── joint_arm_R                # (N, 7)
-            ├── joint_hand_L               # (N, 20)  DG5F 20 DoF (lj_dg_*)
-            ├── joint_hand_R               # (N, 20)  DG5F 20 DoF (rj_dg_*)
+            ├── joint_hand_L               # (N, 21)  Gen2 21 관절 (left_*_joint*, passive 포함)
+            ├── joint_hand_R               # (N, 21)  Gen2 21 관절 (right_*_joint*, passive 포함)
             ├── joint_head                 # (N, 2)
             ├── joint_torso                # (N, 6)
             │     attrs: description, field, joint_names, units, source_topic
@@ -192,21 +212,17 @@ dataset.hdf5
 
 ### 손가락 명령 열 구성
 
-`actions/action_hand_L` · `action_hand_R` 은 `mcap_to_hdf5.yaml` 의 `command_streams` 항목 중 `kind: multi_dof_command` 로 변환된 결과입니다.
+위 트리의 손 항목 차원(`action_hand_*` 16, `joint_hand_*` 21)은 Gen2 기준 **목표 레이아웃**입니다. 녹화기 매핑이 갱신되기 전까지 실제 변환 결과는 [녹화기 설정 갱신 필요](#핸드-상태--aidin-hand-gen2) 상태를 따릅니다. 변환 후에는 `actions_vec` · `states` 의 `layout` / `source_dims` attribute 로 실제 열 구성을 반드시 확인하세요.
 
 | 항목 | 값 |
 | --- | --- |
-| shape | `(N, 20)` — 손당 20 DoF |
-| 열 순서 | 매핑 YAML 의 `dof_names` 순서로 **고정** (비우면 메시지의 `dof_names` 순서) |
-| `field` | `values`(위치, 기본) 또는 `values_dot`(속도) |
-| 단위 | `rad` (`values_dot` 은 `rad/s`) |
-| attrs | `dof_names` / `joint_names` 에 열별 DoF 이름 기록 (관절 상태 dataset 과 attr 이름 통일) |
+| shape | `(N, 16)` — 손당 active 16 DoF |
+| 열 순서 | 매핑 YAML 의 이름 순서로 **고정** (thumb 0~3 → index 1~3 → middle 1~3 → ring 1~3 → baby 1~3 권장) |
+| 단위 | `rad` |
+| attrs | `joint_names` 에 열별 관절 이름 기록 |
 
-- `dof_names` 목록에 있으나 메시지에 없는 이름은 경고와 함께 `0` 으로 채워집니다.
-- 위치만 추종하는 컨트롤러에서 `field: values_dot` 을 뽑으면 `values` 폭에 맞춘 0 행렬이 나옵니다.
-- 손가락 reference 토픽이 MCAP 에 없으면 경고만 남기고 해당 항목을 건너뛰므로, `actions_vec` 폭이 40 만큼 줄어듭니다. 변환 후 `actions_vec` 의 `layout` / `source_dims` attribute 로 확인하세요.
-
-LeRobot 포맷으로 변환하는 경우 두 손가락 명령은 `mcap_to_lerobot.yaml` 의 `action.sources` 를 통해 `action` 벡터 뒤에 20 열씩 concat 되고, 각 열의 DoF 이름이 `meta/info.json` 의 `features["action"].names` 에 그대로 기록됩니다 (`field: values_dot` 이면 이름에 `_values_dot` 접미사가 붙습니다).
+- 이름 목록에 있으나 메시지에 없는 관절은 경고와 함께 `0` 으로 채워집니다.
+- Tesollo DG5F(손당 20 DoF)로 수집한 기존 데이터와는 손 차원·관절 의미가 다르므로 **같은 데이터셋에 섞지 마세요.**
 
 ### 네이밍 규칙
 

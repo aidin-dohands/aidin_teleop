@@ -3,7 +3,7 @@ title = "녹화 절차"
 weight = 2
 +++
 
-녹화는 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) 패키지의 `dynamic_mcap_recorder` 노드가 담당합니다. 노드를 띄워두고 두 개의 `std_srvs/SetBool` 서비스로 **세션** → **에피소드** 2-단계 구조로 녹화를 제어합니다.
+녹화는 [`ros2_mcap_recorder`](https://github.com/aidin-dohands/ros2_mcap_recorder) 패키지의 `dynamic_mcap_recorder` 노드가 담당합니다. 노드를 띄워두고 서비스로 **세션** → **에피소드** 2-단계 구조로 녹화를 제어합니다. 에피소드 녹화는 **기록할 토픽 목록과 함께** 시작합니다 (`~/start_recording`).
 
 ## 1. 녹화 노드 기동
 
@@ -35,12 +35,29 @@ ros2 run ros2_mcap_recorder mcap_recorder \
 
 ## 2. 세션 / 에피소드 제어
 
-원격제어 세션 중에는 `aidin_rby1_vive_teleop` 노드가 키보드 `a` / `c` / `b` (또는 발판 페달) 입력에 따라 아래 두 서비스를 자동으로 호출합니다. 전체 작업 흐름은 [원격제어 → 원격제어 및 녹화 작업 프로세스](../../teleoperation/operation/#원격제어-및-녹화-작업-프로세스) 절을 참고하세요.
+원격제어 세션 중에는 `aidin_rby1_vive_teleop` 노드가 키보드 `a` / `c` / `b` (또는 발판 페달) 입력에 따라 아래 서비스를 자동으로 호출합니다. 전체 작업 흐름은 [원격제어 → 원격제어 및 녹화 작업 프로세스](../../teleoperation/operation/#원격제어-및-녹화-작업-프로세스) 절을 참고하세요.
 
-| 서비스 | `data=true` | `data=false` |
+| 서비스 | 타입 | 역할 |
 | --- | --- | --- |
-| `/dynamic_mcap_recorder/session_control` | 세션 시작 → `<output-dir>/session_YYYYMMDD_HHMMSS/` 생성, 에피소드 카운터 1로 리셋 | 세션 종료. 녹화 중이면 자동으로 에피소드를 먼저 닫음 |
-| `/dynamic_mcap_recorder/record_control`  | 에피소드 녹화 시작 → 현재 세션 안에 `episode_<N>/` 생성 + MCAP Writer 오픈 | 에피소드 녹화 종료 + flush 저장. 다음 호출 시 `N+1` |
+| `/dynamic_mcap_recorder/session_control` | `std_srvs/SetBool` | `true`: 세션 시작 → `<output-dir>/session_YYYYMMDD_HHMMSS/` 생성, 에피소드 카운터 1로 리셋 / `false`: 세션 종료. 녹화 중이면 에피소드를 먼저 닫음 |
+| `/dynamic_mcap_recorder/start_recording` | `ros2_mcap_recorder/StartRecording` | **에피소드 녹화 시작** → 현재 세션 안에 `episode_<N>/` 생성 + MCAP Writer 오픈. 요청한 토픽만 기록 |
+| `/dynamic_mcap_recorder/record_control` | `std_srvs/SetBool` | `false`: **에피소드 녹화 종료** + flush 저장 (다음 시작 시 `N+1`) / `true`: config 토픽 전체로 시작 (`start_recording` 에 빈 목록을 보낸 것과 같음) |
+
+### `StartRecording` 서비스
+
+```text
+string[] topics          # 이번 에피소드에 기록할 토픽. 비우면 topics.yaml 전체
+---
+bool success
+string message
+string episode_path      # 녹화를 시작한 에피소드 디렉터리 (실패 시 빈 문자열)
+string[] recording       # 이미 구독 중이라 바로 기록되는 토픽
+string[] pending         # 아직 발행자가 없는 토픽 — 발견되는 시점부터 같은 에피소드에 기록
+```
+
+- 목록에 든 토픽만 해당 에피소드에 기록됩니다. `topics.yaml` 에 없는 토픽도 넣을 수 있으며, 그때 찾아 구독해 같은 에피소드에 합류시킵니다.
+- 끝까지 발행되지 않은 토픽은 녹화 종료 시 에러 로그로 남습니다. 응답의 `pending` 을 확인하세요.
+- 원격제어(`aidin_rby1_vive_teleop`)는 Web UI 원격제어 시작 확인창에서 체크한 토픽을 `record_topics` 파라미터로 받아 이 서비스로 보냅니다. 선택이 없으면 빈 목록을 보내 `topics.yaml` 전체를 기록합니다.
 
 수동으로 호출해 디버깅하려면 다음과 같이 사용합니다.
 
@@ -48,8 +65,13 @@ ros2 run ros2_mcap_recorder mcap_recorder \
 # 세션 시작
 ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{data: true}"
 
-# 에피소드 녹화 시작 / 종료
-ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{data: true}"
+# 에피소드 녹화 시작 — 토픽을 골라서
+ros2 service call /dynamic_mcap_recorder/start_recording ros2_mcap_recorder/srv/StartRecording \
+  "{topics: ['/joint_states', '/camera/head/color/image_comp/compressed']}"
+# (topics.yaml 전체로 시작하려면 빈 목록)
+ros2 service call /dynamic_mcap_recorder/start_recording ros2_mcap_recorder/srv/StartRecording "{topics: []}"
+
+# 에피소드 녹화 종료
 ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{data: false}"
 
 # 세션 종료
@@ -58,8 +80,8 @@ ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{
 
 운영 규칙:
 
-- `session_control(True)` 가 호출되지 않은 상태에서 `record_control(True)` 를 호출하면 `success=false` 로 거부됩니다.
-- 같은 세션 안에서 `record_control` 을 toggle 할 때마다 `episode_1`, `episode_2`, … 순으로 폴더가 생성됩니다.
+- `session_control(True)` 가 호출되지 않은 상태에서 녹화를 시작하면 `success=false` 로 거부됩니다. 이미 녹화 중일 때 다시 시작해도 거부됩니다.
+- 같은 세션 안에서 녹화를 시작·종료할 때마다 `episode_1`, `episode_2`, … 순으로 폴더가 생성됩니다.
 - 세션 종료 후 다시 `session_control(True)` 를 호출하면 새로운 `session_<timestamp>/` 가 만들어지고 에피소드 카운터는 1로 초기화됩니다.
 - 노드를 `Ctrl+C` 로 종료할 때 녹화 중이었다면 자동으로 flush 후 닫힙니다.
 

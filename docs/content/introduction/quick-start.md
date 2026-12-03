@@ -25,8 +25,11 @@ RBY1 UPC 에 SSH 접속해 `aidin_rby1_controller` 의 양팔 컨트롤러를 �
 ssh nvidia@192.168.2.21
 cd ~/Workspace/aidin_ws 
 source install/setup.bash
-ros2 launch aidin_rby1_controller bimanual_controller.launch.py
+ros2 launch aidin_rby1_controller bimanual_controller.launch.py \
+  use_left_hand:=true use_right_hand:=true
 ```
+
+> 손(AIDIN Hand Gen2)은 `use_left_hand` / `use_right_hand` 를 `true` 로 넘겨야 붙습니다. `robot_launch.sh` 도 인자 없이 실행하면 손을 끈 채로 띄우므로 `./robot_launch.sh use_left_hand:=True use_right_hand:=True` 처럼 실행하세요.
 
 동작 확인:
 
@@ -34,7 +37,12 @@ ros2 launch aidin_rby1_controller bimanual_controller.launch.py
 ros2 topic list | grep aidin_rby1
 ros2 topic hz /joint_states
 ros2 topic hz /torso_pose_broadcaster/pose
+ros2 topic echo /left_diagnostics_broadcaster/hand_diagnostics --once   # lifecycle: Running, homing_state: Succeeded
 ```
+
+{{% notice style="warning" title="핸드 자동 Homing" %}}
+`auto_home` 기본값이 `True` 이므로 launch 직후 **AIDIN Hand Gen2 의 손가락이 hard stop 까지 움직여 원점을 잡습니다.** 손가락 주변을 비우고 완료될 때까지 손에 닿지 마세요 (막힌 지점이 원점으로 잡혀 틀어진 채 성공으로 보고될 수 있음). 나중에 수동으로 하려면 `auto_home:=false` 로 띄운 뒤 `ros2 service call /{side}_hand_control/home std_srvs/srv/Trigger` 를 호출합니다. 완료 여부는 `/{side}_diagnostics_broadcaster/hand_diagnostics` 의 `homing_state` 가 `Succeeded` 인지로 확인합니다.
+{{% /notice %}}
 
 {{% notice style="warning" title="Homing 자세 이동 시 안전 확인" %}}
 위 launch 실행 시 로봇이 [`aidin_rby1_description/model/urdf/initial_positions.yaml`](https://github.com/aidin-dohands/aidin_rby1_description/blob/main/model/urdf/initial_positions.yaml) 에 정의된 초기화 자세로 즉시 Homing 합니다. 양 팔·허리·헤드가 모두 동시에 움직이므로 **실행 전 로봇 주변과 이동 경로상에 사람·장애물이 없는지 반드시 확인**하고, E-Stop 이 손에 닿는 위치에 있는지 점검하세요. 자세한 절차는 [부팅 시퀀스](../../teleoperation/launch-sequence/) 참고.
@@ -88,21 +96,21 @@ ros2 topic hz /camera/right/color/image_raw
 
 ## 3. VIVE 트래커
 
-[SteamVR 사전 준비](../../hardware-setup/vive-tracker/#사전-준비--steam--steamvr) 가 완료된 상태에서 3개 트래커 (좌·우 손목 + 허리) 를 ROS 2 토픽으로 띄웁니다.
+[사전 준비](../../hardware-setup/vive-tracker/#사전-준비--steamvr-설치--vt_toolkit) (SteamVR 설치 + 트래커 전용 모드 설정)가 끝난 상태에서 3개 트래커 (좌·우 손목 + 허리) 를 ROS 2 토픽으로 띄웁니다. `vt_toolkit` 이 headless vrserver 를 직접 띄우므로 SteamVR 을 따로 실행하지 않습니다.
 
 ```bash
-ros2 launch vive_tracker_ros2 vive_bringup.launch.py
+ros2 launch aidin_rby1_vive_teleop tracker_bringup.launch.py tracker_type:=vive
 ```
 
 동작 확인:
 
 ```bash
-ros2 topic hz /vive_left/vive_tracker_ros/raw_pose
-ros2 topic hz /vive_right/vive_tracker_ros/raw_pose
-ros2 topic hz /vive_waist/vive_tracker_ros/raw_pose
+ros2 topic hz /tracker/left_hand/pose
+ros2 topic hz /tracker/right_hand/pose
+ros2 topic hz /tracker/waist/pose
 ```
 
-세 토픽이 모두 60 Hz 내외로 들어오면 정상입니다. 트래커 인식·페어링이 안 되면 [VIVE Tracker 셋업](../../hardware-setup/vive-tracker/) 을 다시 확인하세요.
+세 토픽이 모두 100 Hz 내외로 들어오면 정상입니다. 트래커를 교체했다면 `waist_serial:=` / `left_serial:=` / `right_serial:=` 로 시리얼을 지정합니다. 트래커 인식·페어링이 안 되면 [VIVE Tracker 셋업](../../hardware-setup/vive-tracker/) 을 다시 확인하세요.
 
 ## 4. MANUS 글러브
 
@@ -143,11 +151,11 @@ Unity 앱은 수신한 side-by-side 영상을 좌/우로 분할해 **양쪽 눈 
 ros2 launch aidin_rby1_teleop_bringup logger.launch.py
 ```
 
-노드 로그에 `모든 타겟 토픽의 타입을 성공적으로 찾았습니다!` 가 출력되면 정상입니다. 세션·에피소드 제어는 두 개의 `std_srvs/SetBool` 서비스를 호출합니다.
+노드 로그에 `모든 타겟 토픽의 타입을 성공적으로 찾았습니다!` 가 출력되면 정상입니다. 세션은 `session_control`, 에피소드 녹화 시작은 `start_recording`(기록할 토픽 목록 전달, 빈 목록이면 `topics.yaml` 전체), 종료는 `record_control false` 로 제어합니다.
 
 ```bash
 ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{data: true}"
-ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{data: true}"
+ros2 service call /dynamic_mcap_recorder/start_recording ros2_mcap_recorder/srv/StartRecording "{topics: []}"
 # ... 짧게 녹화 후 ...
 ros2 service call /dynamic_mcap_recorder/record_control  std_srvs/srv/SetBool "{data: false}"
 ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{data: false}"
@@ -164,7 +172,7 @@ ros2 service call /dynamic_mcap_recorder/session_control std_srvs/srv/SetBool "{
 ros2 launch aidin_rby1_teleop_bringup teleop_bringup.launch.py
 
 # Terminal 2 — Teleop 제어 (양팔·허리 + 손가락 + (옵션) 머리)
-ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2 vr_control:=true
 ```
 
 > `vr_control:=true` 는 Meta Quest Unity 앱이 ROS-TCP 엔드포인트로 보내는 머리 자세로 머리(헤드) 제어를 활성화합니다. 머리 제어가 필요 없으면 생략하세요.

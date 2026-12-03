@@ -8,23 +8,24 @@ weight = 3
 Teleop PC 에서 다음 launch 를 실행하면 트래커 입력을 받아 로봇으로 송출하는 노드가 기동됩니다.
 
 ```bash
-ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2
 ```
 
 머리(헤드) 자세 제어를 함께 사용하려면 `vr_control:=true` 인자를 추가합니다. Meta Quest Unity 앱이 ROS-TCP 엔드포인트로 보내는 머리 자세(`/vr/hmd_pose`)를 사용합니다. (로봇 카메라 영상 수신은 이와 별개 채널로 이루어집니다 — [아래 원격 영상 수신](#원격-영상-수신-meta-quest) 참고)
 
 ```bash
-ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2 vr_control:=true
 ```
 
 자주 쓰는 인자는 다음과 같습니다.
 
 | 인자 | 기본값 | 설명 |
 | --- | --- | --- |
-| `hand_model` | `tesollo_dg5f` | 글로브를 보낼 손 하드웨어. `tesollo_dg5f` / `aidin_gen1` / `none` |
+| `hand_model` | `tesollo_dg5f` | 글로브를 보낼 손 하드웨어. `aidin_gen2` / `aidin_gen1` / `tesollo_dg5f` / `none`. **본 시스템은 `aidin_gen2` 를 명시해야 함** |
+| `hand_command_topic` | `/aidin_rby1_joint_controller/joint_state_command` | `aidin_gen2` 손가락 명령(`JointState`)을 발행할 토픽 |
+| `manus_user` | (빈 값) | 리타게팅 계수 사용자 이름 → `profiles/calib/aidin_gen2__<user>__<side>.npz`. 비우면 팀 공용 기본 계수 |
 | `vr_control` | `false` | 머리(목) 제어 노드(`vr_controller.py`) 실행 여부 |
 | `control_torso` | `true` | 허리 제어 (끄면 시작 시점 자세로 고정) |
-| `hand_rate_hz` | `100.0` | `tesollo_dg5f` 손가락 명령 발행 주기 [Hz] |
 | `rate_hz` | `60.0` | 팔·허리 명령 발행 주기 [Hz] |
 | `keyboard_mode` | `global` | 키 입력 소스. `global`(전역 후킹) / `terminal` / `off` |
 | `auto_start` | `false` | 기동과 동시에 TELEOP 진입 |
@@ -34,11 +35,14 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py vr_control:=true
 ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=none
 
 # 허리 제어를 끄고 실행
-ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py control_torso:=false
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2 control_torso:=false
+
+# 개인 리타게팅 계수(jm)로 실행
+ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py hand_model:=aidin_gen2 manus_user:=jm
 ```
 
 {{% notice style="warning" title="hand_model 은 로봇 측 설정과 같아야 합니다" %}}
-`hand_model` 값이 로봇 컨트롤러를 띄울 때 선택한 손과 다르면 글로브 명령이 로봇에 전달되지 않습니다. 본 시스템 기본 구성은 `tesollo_dg5f` 이며, 이때 `manus_to_tesollo_dg5f.py` 가 `/tesollo_dg5f_{left,right}_pid_controller/reference` 로 발행합니다.
+`hand_model` 값이 로봇 컨트롤러를 띄울 때 선택한 손과 다르면 글로브 명령이 로봇에 전달되지 않습니다. 로봇 측(`bimanual_controller.launch.py`) 기본값은 `aidin_gen2` 이지만 **`teleop_control.launch.py` 의 기본값은 아직 `tesollo_dg5f`** 이므로, 반드시 `hand_model:=aidin_gen2` 를 넘기세요. 이때 `manus_to_aidin_gen2.py` 가 양손 32 DoF(손당 16)를 한 `JointState` 로 묶어 `/aidin_rby1_joint_controller/joint_state_command` 로 발행합니다.
 {{% /notice %}}
 
 시작/일시정지/긴급 정지는 키보드 `a` / `c` / `b` 또는 발판 페달로 제어합니다. 상태 전이 상세는 [아래 원격제어 및 녹화 작업 프로세스](#원격제어-및-녹화-작업-프로세스) 또는 [`aidin_rby1_vive_teleop`](https://github.com/aidin-dohands/aidin_rby1_vive_teleop) README 참고.
@@ -53,7 +57,7 @@ ros2 launch aidin_rby1_teleop_bringup teleop_control.launch.py control_torso:=fa
    녹화 세션이 열립니다 (`session_control(True)`). 이 단계까지는 아직 트래커 입력이 로봇으로 송출되지 않습니다.
 
 2. **2차 `a` (SESSION → TELEOP) — 에피소드 녹화 시작 및 로봇 제어 시작**
-   세션 안에 새로운 `episode_<N>/` 폴더와 MCAP 파일이 생성되고 (`record_control(True)`), 작업자의 트래커·HMD 입력이 로봇 명령으로 송출되기 시작합니다 (publish ON). 이 시점에 허리(및 머리) reference frame 과 로봇 torso 자세가 캡처됩니다.
+   세션 안에 새로운 `episode_<N>/` 폴더와 MCAP 파일이 생성되고 (`start_recording`, 선택한 녹화 토픽 목록 전달), 작업자의 트래커·HMD 입력이 로봇 명령으로 송출되기 시작합니다 (publish ON). 이 시점에 허리(및 머리) reference frame 과 로봇 torso 자세가 캡처됩니다.
 
 3. **TELEOP 중 `a` — 에피소드 종료 (세션 유지)**
    현재 에피소드의 녹화가 닫히고 로봇 제어가 정지되며, 초기화 자세로 Homing 후 SESSION 상태로 돌아옵니다. **세션은 유지되므로 `a` 를 한 번 더 눌러 같은 세션에서 다음 에피소드를 이어 녹화합니다** (`episode_2`, `episode_3`, …).

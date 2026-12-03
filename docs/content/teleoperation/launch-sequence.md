@@ -7,12 +7,19 @@ weight = 1
 
 1. **로봇 플랫폼**
    - RBY1 UPC 전원 ON
-   - RBY1 RPC 전원 ON (**반드시 UPC 부팅 후** — 순서가 바뀌면 UPC 가 부팅되지 않을 수 있음)
-   - Tesollo DG5F 전원 ON · 이더넷 링크 확인
+   - RBY1 RPC 전원 ON
+   - AIDIN Hand Gen2 전원(DC 12 V) ON · CAN-FD 인터페이스 UP 확인 (`candump -n 5 can2` / `can3`)
    - 로봇 제어기 실행
    ```bash
-   ros2 launch aidin_rby1_controller bimanual_controller.launch.py
+   ros2 launch aidin_rby1_controller bimanual_controller.launch.py \
+     use_left_hand:=true use_right_hand:=true
    ```
+
+   `hand_model` 기본값이 `aidin_gen2` 이지만 `use_left_hand` / `use_right_hand` 기본값은 `False` 이므로, 손을 쓰려면 두 인자를 반드시 `true` 로 넘겨야 합니다.
+
+   {{% notice style="warning" title="핸드 자동 Homing" %}}
+   `auto_home` 기본값이 `True` 이므로 launch 직후 **AIDIN Hand Gen2 의 손가락이 hard stop 까지 움직여 원점을 잡습니다.** 손가락 주변을 비우고 완료될 때까지 손에 닿지 마세요 (막힌 지점이 원점으로 잡혀 틀어진 채 성공으로 보고될 수 있음). 나중에 수동으로 하려면 `auto_home:=false` 로 띄운 뒤 `ros2 service call /{side}_hand_control/home std_srvs/srv/Trigger` 를 호출합니다. 완료 여부는 `/{side}_diagnostics_broadcaster/hand_diagnostics` 의 `homing_state` 가 `Succeeded` 인지로 확인합니다.
+   {{% /notice %}}
 
    {{% notice style="warning" title="Homing 자세 이동 시 안전 확인" %}}
    위 launch 실행 시 로봇이 [`initial_positions.yaml`](https://github.com/aidin-dohands/aidin_rby1_description/blob/main/model/urdf/initial_positions.yaml) 에 정의된 초기화 자세로 즉시 Homing 합니다. 양 팔·허리·헤드가 모두 동시에 움직이므로 **실행 전 로봇 주변과 이동 경로상에 사람·장애물이 없는지 반드시 확인**하고, E-Stop 이 손에 닿는 위치에 있는지 점검하세요.
@@ -20,10 +27,7 @@ weight = 1
 
 2. **트래킹 장비**
    - VIVE Lighthouse 베이스 ON
-   - SteamVR 실행 후 3개 트래커 (좌 손목 / 우 손목 / 허리) 모두 녹색 확인
-
-     ![SteamVR 트래커 상태](/images/streamvr.png?width=300px)
-
+   - 3개 트래커 (좌 손목 / 우 손목 / 허리) 모두 녹색 확인
    - MANUS Glove ON, Core 에서 페어링 확인
    - Meta Quest 부팅 후 브라우저 앱 실행 (Ego-view 원격제어 모드 시)
 3. **원격제어 PC**

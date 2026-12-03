@@ -12,7 +12,7 @@ weight = 1
 ## 구성 요소 요약
 
 - **휴머노이드 로봇**: Rainbow Robotics **RBY1**
-- **엔드이펙터**: Tesollo DG5F 다지 그리퍼 (손당 20 DoF, 손끝 F/T 센서)
+- **엔드이펙터**: AIDIN Hand Gen2 다지 로봇 핸드 (손당 21 DoF = active 16 + passive 5, 촉각 센서 143점)
 - **상체 위치 추적**: HTC **VIVE Tracker** (양 손목, 허리)
 - **손가락 모션**: **MANUS Glove**
 - **1인칭 시점 / 머리 자세**: **Meta Quest** 시리즈 (스트리밍 영상 + Head pose)

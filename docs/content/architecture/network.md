@@ -7,7 +7,7 @@ weight = 3
 
 ```
 VIVE Tracker ─┐
-MANUS Glove ──┼─▶ Teleop PC ──ROS2──▶ RBY1 + Tesollo DG5F
+MANUS Glove ──┼─▶ Teleop PC ──ROS2──▶ RBY1 + AIDIN Hand Gen2
 Meta Quest  ──┘                 │
                                 └─▶ MCAP Recorder ─▶ /data/raw/*.mcap
 ```
@@ -23,6 +23,7 @@ Meta Quest  ──┘                 │
 - **유선**: Teleop PC ↔ RBY1 (Gigabit, 고정 IP 권장)
 - **Wi-Fi (5GHz/Wi-Fi 6)**: Meta Quest 스트리밍 전용 SSID 분리 권장
 - **USB**: VIVE 베이스 동기화(케이블), MANUS 동글
+- **CAN-FD**: RBY1 UPC ↔ AIDIN Hand Gen2 (손당 버스 1개, PCAN-USB FD → UPC `can2` · `can3`)
 
 ## 시스템 하드웨어 간 네트워크 기본 설정
 
